@@ -1,0 +1,340 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { PortableText } from '@portabletext/react'
+import { imageUrl } from '@/sanity/client'
+import type { HomeContent, SiteSettings } from '@/sanity/types'
+import Icon, { type IconName } from './Icon'
+import ServicesAccordion from './ServicesAccordion'
+
+export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div className="section-heading">
+      {eyebrow && <h6>{eyebrow}</h6>}
+      <h2>{title}</h2>
+    </div>
+  )
+}
+
+export function HeroSection({ c }: { c: HomeContent }) {
+  const { hero, settings } = c
+  const bg = imageUrl(hero.image, 1400)
+  const [first, ...rest] = hero.name.split(' ')
+  return (
+    <section id="home" className="home-section bg-surface">
+      <div className="container">
+        <div className="row min-vh-100 align-items-center">
+          <div className="col-lg-7 col-xl-7 col-xxl-6">
+            <div className="hb-text">
+              <h1 className="fade-up">
+                {hero.titleLead}
+                <br />
+                <b>{first}</b>
+                {rest.length > 0 && (
+                  <>
+                    <br />
+                    <span>{rest.join(' ')}</span>
+                  </>
+                )}
+              </h1>
+              <p className="lead fade-up">{hero.role}</p>
+              {hero.pitch && <p className="fade-up">{hero.pitch}</p>}
+              <div className="btn-bar fade-up">
+                <a href="#contact" className="px-btn">
+                  {settings.labels.heroCta}
+                  <Icon name="arrow-up-right" />
+                </a>
+              </div>
+              {(settings.phone || settings.email) && (
+                <div className="info-bar fade-up">
+                  {settings.phone && (
+                    <p>
+                      <Icon name="phone" />
+                      <span>{settings.phone}</span>
+                    </p>
+                  )}
+                  {settings.email && (
+                    <p>
+                      <Icon name="mail" />
+                      <span>{settings.email}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      {bg && (
+        <div
+          className="hb-me"
+          role="img"
+          aria-label={hero.image?.alt ?? ''}
+          style={{ backgroundImage: `url(${bg})` }}
+        />
+      )}
+    </section>
+  )
+}
+
+export function AboutSection({ c }: { c: HomeContent }) {
+  const { about, settings } = c
+  const L = settings.labels
+  const photo = imageUrl(about.photo, 800)
+  const hasContent =
+    about.body?.length || about.text || photo || about.highlights?.length || about.quote
+  if (!hasContent) return null
+  const info: [IconName, string | undefined][] = [
+    ['phone', settings.phone],
+    ['mail', settings.email],
+    ['pin', settings.location],
+  ]
+  return (
+    <section id="about" className="section about-section">
+      <div className="container">
+        <SectionHeading eyebrow={L.aboutEyebrow} title={L.aboutTitle} />
+        <div className="row gy-4">
+          <div className="col-lg-5">
+            <div className="about-left">
+              {photo && (
+                <div className="about-avatar">
+                  <Image src={photo} alt={about.photo?.alt ?? ''} width={800} height={800} />
+                </div>
+              )}
+              <h3>{about.heading ?? settings.siteName}</h3>
+              {about.designation && <p>{about.designation}</p>}
+              {settings.cvUrl && (
+                <div className="btn-bar">
+                  <a className="px-btn" href={settings.cvUrl} download>
+                    {L.downloadCv} <Icon name="download" />
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="col-lg-7 ps-xl-5">
+            <div className="about-bio">
+              {about.body?.length ? <PortableText value={about.body} /> : <p>{about.text}</p>}
+            </div>
+            <div className="about-contact row gx-lg-5">
+              {info.map(([icon, value]) =>
+                value ? (
+                  <div className="col-sm-6" key={icon}>
+                    <p>
+                      <Icon name={icon} /> <span>{value}</span>
+                    </p>
+                  </div>
+                ) : null,
+              )}
+            </div>
+            {(about.highlights?.length || about.quote) && (
+              <div className="about-exp">
+                <div className="row gy-4">
+                  {about.highlights?.map((h) => (
+                    <div className="col-md-6" key={h._key ?? h.number + h.label}>
+                      <div className="a-number">
+                        <h6>{h.number}</h6>
+                        <span>{h.label}</span>
+                      </div>
+                      <p className="lead">{h.text}</p>
+                    </div>
+                  ))}
+                </div>
+                {about.quote && (
+                  <blockquote>
+                    <Icon name="quote" />
+                    <p>{about.quote}</p>
+                  </blockquote>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function ExperienceSection({ c }: { c: HomeContent }) {
+  const { experience, settings } = c
+  const L = settings.labels
+  if (!experience.length) return null
+  return (
+    <section id="experience" className="section experience-section bg-surface">
+      <div className="container">
+        <div className="row gy-5">
+          <div className="col-lg-5">
+            <div className="section-heading">
+              <SectionHeading eyebrow={L.experienceEyebrow} title={L.experienceTitle} />
+              {L.experienceIntro && <p>{L.experienceIntro}</p>}
+              {settings.cvUrl && (
+                <div className="btn-bar">
+                  <a href={settings.cvUrl} className="px-btn dark" download>
+                    {L.downloadResume} <Icon name="download" />
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="col-lg-7 ps-xl-5">
+            <ul className="resume-box">
+              {experience.map((e) => (
+                <li key={e._id}>
+                  <div className="r-meta">
+                    <span>{e.period}</span>
+                    <span>{e.organization}</span>
+                  </div>
+                  <h5>{e.role}</h5>
+                  {e.description && <p className="mt-2 mb-0">{e.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function EducationSection({ c }: { c: HomeContent }) {
+  const L = c.settings.labels
+  if (!c.education.length) return null
+  return (
+    <section id="education" className="section education-section">
+      <div className="container">
+        <div className="row gy-5">
+          <div className="col-lg-5">
+            <SectionHeading eyebrow={L.educationEyebrow} title={L.educationTitle} />
+          </div>
+          <div className="col-lg-7 ps-xl-5">
+            <ul className="resume-box">
+              {c.education.map((e) => (
+                <li key={e._id}>
+                  <div className="r-meta">
+                    <span>{e.period}</span>
+                    <span>{e.institution}</span>
+                  </div>
+                  <h5>{e.degree}</h5>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function ServicesSection({ c }: { c: HomeContent }) {
+  const L = c.settings.labels
+  if (!c.services.length) return null
+  const items = c.services.map((s) => ({
+    id: s._id.replace(/[^a-zA-Z0-9_-]/g, ''),
+    title: s.title,
+    tagline: s.tagline,
+    description: s.description,
+    imageSrc: imageUrl(s.image, 600),
+    imageAlt: s.image?.alt,
+  }))
+  return (
+    <section id="services" className="section services-section bg-surface">
+      <div className="container">
+        <SectionHeading eyebrow={L.servicesEyebrow} title={L.servicesTitle} />
+        <ServicesAccordion items={items} />
+      </div>
+    </section>
+  )
+}
+
+export function WorkSection({ c }: { c: HomeContent }) {
+  const L = c.settings.labels
+  if (!c.projects.length) return null
+  return (
+    <section id="work" className="section work-section">
+      <div className="container">
+        <SectionHeading eyebrow={L.workEyebrow} title={L.workTitle} />
+        <div className="row gy-5">
+          {c.projects.map((p) => {
+            const img = imageUrl(p.image, 700)
+            return (
+              <div className="col-lg-6" key={p._id}>
+                <div className="work-box">
+                  {img && (
+                    <div className="work-img">
+                      <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden="true">
+                        <Image src={img} alt="" width={700} height={525} loading="lazy" />
+                      </Link>
+                    </div>
+                  )}
+                  <div
+                    className="work-text"
+                    style={img ? undefined : { flex: '0 0 100%', width: '100%', paddingLeft: 0 }}
+                  >
+                    {p.category && <h6>{p.category}</h6>}
+                    <h4>
+                      <Link href={`/projects/${p.slug}`}>{p.title}</Link>
+                    </h4>
+                    {p.stack && p.stack.length > 0 && (
+                      <ul className="tags">
+                        {p.stack.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <p>{p.summary}</p>
+                    <div className="btn-bar">
+                      <Link href={`/projects/${p.slug}`} aria-label={`${L.viewProject}: ${p.title}`}>
+                        <Icon name="arrow-up-right" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function SkillsSection({ c }: { c: HomeContent }) {
+  const L = c.settings.labels
+  if (!c.skills.length) return null
+  return (
+    <section id="skills" className="section skills-section">
+      <div className="container">
+        <SectionHeading eyebrow={L.skillsEyebrow} title={L.skillsTitle} />
+        <div className="row gy-4 skills-grid">
+          {c.skills.map((g) => (
+            <div className="col-md-6 col-lg-4" key={g._id}>
+              <div className="skill-card">
+                <h5>{g.title}</h5>
+                <ul>
+                  {g.skills?.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Footer({ settings }: { settings: SiteSettings }) {
+  return (
+    <footer className="footer">
+      <div className="container">
+        <div className="footer-info">
+          <h6 style={{ paddingLeft: 0 }}>{settings.siteName}</h6>
+        </div>
+        <p className="copyright">
+          &copy; {new Date().getFullYear()} {settings.siteName}. {settings.labels.copyright}
+        </p>
+      </div>
+    </footer>
+  )
+}
+

@@ -1,0 +1,253 @@
+import { defineArrayMember, defineField, defineType } from 'sanity'
+import { fallbackLabels } from '@/lib/fallback'
+
+const order = defineField({ name: 'order', title: 'Order', type: 'number', initialValue: 100 })
+
+const altImage = (name: string, title: string) =>
+  defineField({
+    name,
+    title,
+    type: 'image',
+    options: { hotspot: true },
+    fields: [
+      defineField({
+        name: 'alt',
+        title: 'Alt text',
+        type: 'string',
+        validation: (r) => r.required(),
+      }),
+    ],
+  })
+
+const seoFields = [
+  defineField({ name: 'seoTitle', title: 'SEO title', type: 'string' }),
+  defineField({ name: 'seoDescription', title: 'SEO description', type: 'text', rows: 3 }),
+]
+
+const humanize = (key: string) =>
+  key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())
+
+/** All site text that is not a document field: nav, headings, buttons, form text. */
+const labelsField = defineField({
+  name: 'labels',
+  title: 'Site text (navigation, headings, buttons, form)',
+  type: 'object',
+  options: { collapsible: true, collapsed: true },
+  fields: Object.entries(fallbackLabels).map(([name, initialValue]) =>
+    defineField({
+      name,
+      title: humanize(name),
+      type: name === 'experienceIntro' || name === 'contactFormText' ? 'text' : 'string',
+      initialValue,
+    }),
+  ),
+})
+
+export const siteSettings = defineType({
+  name: 'siteSettings',
+  title: 'Site settings',
+  type: 'document',
+  fields: [
+    defineField({ name: 'siteName', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'email', type: 'string', validation: (r) => r.required().email() }),
+    defineField({ name: 'phone', type: 'string' }),
+    defineField({ name: 'location', type: 'string' }),
+    defineField({ name: 'siteUrl', type: 'url' }),
+    defineField({ name: 'cv', title: 'CV (PDF)', type: 'file' }),
+    defineField({
+      name: 'socials',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({ name: 'label', type: 'string', validation: (r) => r.required() }),
+            defineField({
+              name: 'url',
+              type: 'url',
+              validation: (r) => r.required().uri({ scheme: ['http', 'https', 'mailto'] }),
+            }),
+          ],
+        }),
+      ],
+    }),
+    ...seoFields,
+    altImage('shareImage', 'Share image'),
+    labelsField,
+  ],
+})
+
+export const hero = defineType({
+  name: 'hero',
+  title: 'Hero',
+  type: 'document',
+  fields: [
+    defineField({ name: 'titleLead', title: 'Line above name', type: 'string', initialValue: 'Hi, I am' }),
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'role', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'pitch', type: 'text', rows: 3 }),
+    altImage('image', 'Hero image (cut-out portrait works best)'),
+  ],
+})
+
+export const about = defineType({
+  name: 'about',
+  title: 'About',
+  type: 'document',
+  fields: [
+    defineField({ name: 'heading', title: 'Name shown under photo', type: 'string' }),
+    defineField({ name: 'designation', title: 'Role / location line', type: 'string' }),
+    defineField({ name: 'body', type: 'array', of: [{ type: 'block' }] }),
+    defineField({
+      name: 'highlights',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({ name: 'number', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'label', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'text', type: 'text', rows: 3 }),
+          ],
+        }),
+      ],
+    }),
+    defineField({ name: 'quote', type: 'text', rows: 2 }),
+    altImage('photo', 'Photo'),
+  ],
+})
+
+export const service = defineType({
+  name: 'service',
+  title: 'Service',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'tagline', title: 'Short line', type: 'string' }),
+    defineField({ name: 'description', type: 'text', rows: 4, validation: (r) => r.required() }),
+    altImage('image', 'Image'),
+    order,
+  ],
+})
+
+export const project = defineType({
+  name: 'project',
+  title: 'Project',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'slug',
+      type: 'slug',
+      options: { source: 'title' },
+      validation: (r) => r.required(),
+    }),
+    defineField({ name: 'category', title: 'Category label', type: 'string' }),
+    defineField({ name: 'summary', type: 'text', rows: 3, validation: (r) => r.required() }),
+    defineField({ name: 'role', type: 'string' }),
+    defineField({ name: 'stack', type: 'array', of: [{ type: 'string' }] }),
+    defineField({ name: 'outcome', type: 'string' }),
+    defineField({
+      name: 'link',
+      type: 'url',
+      validation: (r) => r.uri({ scheme: ['http', 'https'] }),
+    }),
+    altImage('image', 'Image'),
+    defineField({ name: 'problem', type: 'array', of: [{ type: 'block' }] }),
+    defineField({ name: 'built', title: 'What I built', type: 'array', of: [{ type: 'block' }] }),
+    defineField({ name: 'testing', title: 'How I tested it', type: 'array', of: [{ type: 'block' }] }),
+    defineField({ name: 'result', type: 'array', of: [{ type: 'block' }] }),
+    ...seoFields,
+    order,
+  ],
+})
+
+export const skillGroup = defineType({
+  name: 'skillGroup',
+  title: 'Skill group',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'skills', type: 'array', of: [{ type: 'string' }] }),
+    order,
+  ],
+})
+
+export const experience = defineType({
+  name: 'experience',
+  title: 'Experience',
+  type: 'document',
+  fields: [
+    defineField({ name: 'role', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'organization', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'period', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'description', type: 'text', rows: 3 }),
+    order,
+  ],
+})
+
+export const education = defineType({
+  name: 'education',
+  title: 'Education',
+  type: 'document',
+  fields: [
+    defineField({ name: 'degree', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'institution', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'period', type: 'string', validation: (r) => r.required() }),
+    order,
+  ],
+})
+
+export const testimonial = defineType({
+  name: 'testimonial',
+  title: 'Testimonial',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'designation', type: 'string' }),
+    defineField({ name: 'quote', type: 'text', rows: 4, validation: (r) => r.required() }),
+    altImage('photo', 'Photo'),
+    order,
+  ],
+})
+
+export const brand = defineType({
+  name: 'brand',
+  title: 'Brand / client logo',
+  type: 'document',
+  fields: [
+    defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
+    altImage('logo', 'Logo'),
+    order,
+  ],
+})
+
+export const post = defineType({
+  name: 'post',
+  title: 'Blog post',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'date', type: 'date' }),
+    altImage('image', 'Image'),
+    defineField({ name: 'body', type: 'array', of: [{ type: 'block' }] }),
+  ],
+})
+
+export const schemaTypes = [
+  siteSettings,
+  hero,
+  about,
+  service,
+  project,
+  skillGroup,
+  experience,
+  education,
+  testimonial,
+  brand,
+  post,
+]
+
+export const singletons = ['siteSettings', 'hero', 'about']
+
+

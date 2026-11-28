@@ -1,35 +1,49 @@
 {
-  "name": "lilon-react",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "aos": "^2.3.4",
-    "bootstrap": "^5.3.6",
-    "html-react-parser": "^5.2.5",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-router-dom": "^7.6.2",
-    "react-scroll": "^1.9.3",
-    "react-slick": "^0.30.3",
-    "sass": "^1.65.1",
-    "slick-carousel": "^1.8.1"
-  },
-  "devDependencies": {
-    "@iconify/react": "^6.0.0",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
-    "@vitejs/plugin-react": "^4.5.2",
-    "eslint": "^9.29.0",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.20",
-    "vite": "^6.3.5"
-  }
+    "name":  "swornim-portfolio",
+    "version":  "1.0.0",
+    "private":  true,
+    "type":  "module",
+    "engines":  {
+                    "node":  "\u003e=22"
+                },
+    "scripts":  {
+                    "dev":  "next dev",
+                    "build":  "next build",
+                    "start":  "next start",
+                    "lint":  "eslint .",
+                    "typecheck":  "tsc --noEmit",
+                    "format":  "prettier --write .",
+                    "seed":  "node --env-file=.env.local scripts/seed.mjs"
+                },
+    "dependencies":  {
+                         "@marsidev/react-turnstile":  "^1.6.3",
+                         "@portabletext/react":  "^8.0.2",
+                         "@sanity/image-url":  "^2.2.0",
+                         "@sanity/vision":  "^6.25.0",
+                         "bootstrap":  "^5.3.9",
+                         "next":  "^16.4.6",
+                         "next-sanity":  "^13.5.1",
+                         "react":  "^19.3.1",
+                         "react-dom":  "^19.3.1",
+                         "resend":  "^6.41.0",
+                         "sanity":  "^6.25.0",
+                         "sass":  "^1.108.2",
+                         "styled-components":  "^6.7.0",
+                         "zod":  "^4.6.7"
+                     },
+    "devDependencies":  {
+                            "@types/node":  "^26.6.11",
+                            "@types/react":  "^19.3.3",
+                            "@types/react-dom":  "^19.3.0",
+                            "eslint":  "^9.39.5",
+                            "eslint-config-next":  "^16.4.6",
+                            "prettier":  "^3.10.1",
+                            "typescript":  "^6.0.3"
+                        },
+    "overrides":  {
+                      "smol-toml":  "^1.9.1",
+                      "@vercel/frameworks":  {
+                                                 "js-yaml":  "^3.15.2"
+                                             }
+                  }
 }

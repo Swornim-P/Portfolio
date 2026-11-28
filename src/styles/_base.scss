@@ -1,0 +1,127 @@
+html,
+body {
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-text) !important;
+  outline-offset: 3px;
+}
+
+/* Section
+---------------------*/
+.section {
+  padding: 100px 0;
+  position: relative;
+}
+
+@include down-lg {
+  .section {
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+}
+
+@include down-sm {
+  .section {
+    padding-top: 60px;
+    padding-bottom: 60px;
+  }
+}
+
+.section-heading {
+  margin-bottom: 65px;
+  position: relative;
+  @include down-md {
+    margin-bottom: 45px;
+  }
+  @include down-sm {
+    margin-bottom: 35px;
+  }
+  h6 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 600;
+    font-style: italic;
+    @include down-sm {
+      font-size: 16px;
+    }
+  }
+  h2 {
+    margin: 0;
+    text-transform: uppercase;
+    font-size: 48px;
+    font-weight: 700;
+    @include down-sm {
+      font-size: 35px;
+    }
+  }
+}
+
+.bg-base {
+  background: var(--color-bg);
+}
+.bg-surface {
+  background: var(--color-surface);
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: 200;
+  background: var(--color-text);
+  color: var(--color-bg);
+  padding: 0.6rem 1rem;
+  &:focus {
+    top: 1rem;
+  }
+}
+
+.icon-svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.125em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: fade-up 0.8s ease both;
+}
+
+/* Bootstrap overrides: keep to the four tokens */
+:root {
+  --bs-body-bg: var(--color-bg);
+  --bs-body-color: var(--color-text);
+  --bs-border-color: var(--color-accent);
+  --bs-heading-color: var(--color-text);
+  --bs-link-color: var(--color-text);
+  --bs-link-hover-color: var(--color-text);
+}
