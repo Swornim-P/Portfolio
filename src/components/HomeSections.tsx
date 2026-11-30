@@ -225,6 +225,19 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
                 </div>
               )}
             </div>
+            {journey && (journey.title || journey.text || journey.points?.length) ? (
+              <div className="journey-card">
+                {journey.title && <h4>{journey.title}</h4>}
+                {journey.text && <p>{journey.text}</p>}
+                {journey.points && journey.points.length > 0 && (
+                  <ul className="journey-points">
+                    {journey.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
           </div>
           <div className="col-lg-7 ps-xl-5">
             <ul className="resume-box">
@@ -241,19 +254,6 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
             </ul>
           </div>
         </div>
-        {journey && (journey.title || journey.text || journey.points?.length) ? (
-          <div className="journey-card">
-            {journey.title && <h4>{journey.title}</h4>}
-            {journey.text && <p>{journey.text}</p>}
-            {journey.points && journey.points.length > 0 && (
-              <ul className="journey-points">
-                {journey.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ) : null}
       </Reveal>
     </section>
   )
