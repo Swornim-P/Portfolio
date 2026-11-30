@@ -125,6 +125,27 @@ export const hero = defineType({
     defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'role', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'pitch', type: 'text', rows: 3 }),
+    defineField({
+      name: 'status',
+      title: 'Status tag (e.g. Currently building Alpineroot)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'stats',
+      title: 'Hero stats (e.g. 3+ / Years building)',
+      type: 'array',
+      validation: (r) => r.max(4),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({ name: 'number', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'label', type: 'string', validation: (r) => r.required() }),
+          ],
+          preview: { select: { title: 'number', subtitle: 'label' } },
+        }),
+      ],
+    }),
     altImage('image', 'Hero image (cut-out portrait works best)'),
   ],
 })
@@ -167,6 +188,25 @@ export const about = defineType({
       ],
     }),
     defineField({ name: 'quote', type: 'text', rows: 2 }),
+    defineField({
+      name: 'story',
+      title: 'A little more about me (your story)',
+      description:
+        'Shown as its own section. Reorder or hide it under Site settings > Sections.',
+      type: 'array',
+      of: [{ type: 'block' }],
+    }),
+    defineField({
+      name: 'journey',
+      title: 'Card under "My journey"',
+      description: 'A full-width card shown below the experience timeline.',
+      type: 'object',
+      fields: [
+        defineField({ name: 'title', type: 'string' }),
+        defineField({ name: 'text', type: 'text', rows: 4 }),
+        defineField({ name: 'points', title: 'Short points', type: 'array', of: [{ type: 'string' }] }),
+      ],
+    }),
     altImage('photo', 'Photo'),
   ],
 })

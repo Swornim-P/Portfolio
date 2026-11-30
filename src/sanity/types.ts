@@ -9,6 +9,7 @@ export type Labels = {
   skipLink: string
   navHome: string
   navAbout: string
+  navStory: string
   navServices: string
   navWork: string
   navSkills: string
@@ -25,6 +26,8 @@ export type Labels = {
   heroCta: string
   aboutEyebrow: string
   aboutTitle: string
+  storyEyebrow: string
+  storyTitle: string
   downloadCv: string
   factLocation: string
   factEmail: string
@@ -87,6 +90,8 @@ export type Hero = {
   name: string
   role: string
   pitch: string
+  status?: string
+  stats?: { _key?: string; number: string; label: string }[]
   image?: SanityImage
 }
 export type Highlight = { _key?: string; number: string; label: string; text: string }
@@ -97,6 +102,8 @@ export type About = {
   body?: PortableTextBlock[]
   text?: string
   quote?: string
+  story?: PortableTextBlock[]
+  journey?: { title?: string; text?: string; points?: string[] }
   highlights?: Highlight[]
   photo?: SanityImage
 }

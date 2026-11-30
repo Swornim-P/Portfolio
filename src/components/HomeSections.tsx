@@ -26,6 +26,12 @@ export function HeroSection({ c }: { c: HomeContent }) {
         <div className="row min-vh-100 align-items-center">
           <div className="col-lg-7 col-xl-7 col-xxl-6">
             <div className="hb-text">
+              {hero.status && (
+                <p className="hero-status fade-up">
+                  <span className="hero-status-dot" aria-hidden="true" />
+                  {hero.status}
+                </p>
+              )}
               <h1 className="fade-up">
                 {hero.titleLead}
                 <br />
@@ -39,6 +45,16 @@ export function HeroSection({ c }: { c: HomeContent }) {
               </h1>
               <p className="lead fade-up">{hero.role}</p>
               {hero.pitch && <p className="fade-up">{hero.pitch}</p>}
+              {hero.stats && hero.stats.length > 0 && (
+                <dl className="hero-stats fade-up">
+                  {hero.stats.map((s) => (
+                    <div key={s._key ?? s.number + s.label}>
+                      <dt>{s.number}</dt>
+                      <dd>{s.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <div className="btn-bar fade-up">
                 <a href="#contact" className="px-btn">
                   {settings.labels.heroCta}
@@ -123,24 +139,24 @@ export function AboutSection({ c }: { c: HomeContent }) {
                 <a className="px-btn dark" href="#contact">
                   {L.heroCta} <Icon name="arrow-up-right" />
                 </a>
-            {facts.length > 0 && (
-              <dl className="fact-grid">
-                {facts.map((f) => (
-                  <div className="fact" key={f.key}>
-                    {f.icon && (
-                      <span className="fact-icon">
-                        <Icon name={f.icon} />
-                      </span>
-                    )}
-                    <div>
-                      <dt>{f.label}</dt>
-                      <dd>{f.value}</dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-            )}
               </div>
+              {facts.length > 0 && (
+                <dl className="fact-grid">
+                  {facts.map((f) => (
+                    <div className="fact" key={f.key}>
+                      {f.icon && (
+                        <span className="fact-icon">
+                          <Icon name={f.icon} />
+                        </span>
+                      )}
+                      <div>
+                        <dt>{f.label}</dt>
+                        <dd>{f.value}</dd>
+                      </div>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
           </div>
           <div className="col-lg-7 ps-xl-5">
@@ -171,8 +187,26 @@ export function AboutSection({ c }: { c: HomeContent }) {
   )
 }
 
+export function StorySection({ c }: { c: HomeContent }) {
+  const L = c.settings.labels
+  if (!c.about.story?.length) return null
+  return (
+    <section id="story" className="section story-section">
+      <Reveal className="container">
+        <SectionHeading eyebrow={L.storyEyebrow} title={L.storyTitle} />
+        <div className="story-card">
+          <div className="story-body">
+            <PortableText value={c.about.story} />
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  )
+}
+
 export function ExperienceSection({ c }: { c: HomeContent }) {
   const { experience, settings } = c
+  const journey = c.about.journey
   const L = settings.labels
   if (!experience.length) return null
   return (
@@ -207,6 +241,19 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
             </ul>
           </div>
         </div>
+        {journey && (journey.title || journey.text || journey.points?.length) ? (
+          <div className="journey-card">
+            {journey.title && <h4>{journey.title}</h4>}
+            {journey.text && <p>{journey.text}</p>}
+            {journey.points && journey.points.length > 0 && (
+              <ul className="journey-points">
+                {journey.points.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
       </Reveal>
     </section>
   )
@@ -322,9 +369,12 @@ export function SkillsSection({ c }: { c: HomeContent }) {
       <Reveal className="container">
         <SectionHeading eyebrow={L.skillsEyebrow} title={L.skillsTitle} />
         <div className="row gy-4 skills-grid">
-          {c.skills.map((g) => (
+          {c.skills.map((g, i) => (
             <div className="col-md-6 col-lg-4" key={g._id}>
               <div className="skill-card">
+                <span className="skill-index" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <h5>{g.title}</h5>
                 <ul>
                   {g.skills?.map((s) => (

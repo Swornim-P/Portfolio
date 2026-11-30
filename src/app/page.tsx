@@ -8,6 +8,7 @@ import {
   HeroSection,
   ServicesSection,
   SkillsSection,
+  StorySection,
   WorkSection,
 } from '@/components/HomeSections'
 import { BlogSection, TestimonialsSection } from '@/components/MoreSections'
@@ -32,6 +33,11 @@ export default async function Home() {
   const registry: Record<SectionKey, { show: boolean; nav?: NavItem; node: ReactNode }> = {
     hero: { show: true, nav: { id: 'home', label: L.navHome }, node: <HeroSection c={c} /> },
     about: { show: hasAbout, nav: { id: 'about', label: L.navAbout }, node: <AboutSection c={c} /> },
+    story: {
+      show: !!c.about.story?.length,
+      nav: { id: 'story', label: L.navStory },
+      node: <StorySection c={c} />,
+    },
     services: {
       show: c.services.length > 0,
       nav: { id: 'services', label: L.navServices },
