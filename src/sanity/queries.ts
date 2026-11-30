@@ -3,7 +3,8 @@ export const settingsQuery = `*[_type == "siteSettings"][0]{
   shareImage, labels, sections[]{_key, section, visible}, "cvUrl": cv.asset->url
 }`
 export const heroQuery = `*[_type == "hero"][0]{titleLead, name, role, pitch, status, stats, image}`
-export const aboutQuery = `*[_type == "about"][0]{heading, designation, body, quote, story, journey, highlights, facts, photo}`
+export const aboutQuery = `*[_type == "about"][0]{heading, designation, body, quote, journey, highlights, facts, photo}`
+export const storyQuery = `*[_type == "story"][0].body`
 export const servicesQuery = `*[_type == "service"] | order(order asc){_id, title, tagline, description, image}`
 export const projectsQuery = `*[_type == "project"] | order(order asc){
   _id, title, "slug": slug.current, category, summary, role, stack, outcome, link, image

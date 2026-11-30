@@ -33,11 +33,12 @@ async function enrichPosts(posts: HomeContent['posts']): Promise<HomeContent['po
 }
 
 export const getHomeContent = cache(async (): Promise<HomeContent> => {
-  const [settings, hero, about, services, projects, skills, experience, education, testimonials, brands, posts] =
+  const [settings, hero, about, story, services, projects, skills, experience, education, testimonials, brands, posts] =
     await Promise.all([
       sanityFetch<HomeContent['settings']>(q.settingsQuery),
       sanityFetch<HomeContent['hero']>(q.heroQuery),
       sanityFetch<HomeContent['about']>(q.aboutQuery),
+      sanityFetch<HomeContent['about']['story']>(q.storyQuery),
       sanityFetch<HomeContent['services']>(q.servicesQuery),
       sanityFetch<HomeContent['projects']>(q.projectsQuery),
       sanityFetch<HomeContent['skills']>(q.skillsQuery),
@@ -58,7 +59,7 @@ export const getHomeContent = cache(async (): Promise<HomeContent> => {
       labels: { ...fallbackLabels, ...clean(settings?.labels) },
     },
     hero: { ...fallback.hero, ...clean(hero) },
-    about: { ...fallback.about, ...clean(about) },
+    about: { ...fallback.about, ...clean(about), story: story ?? undefined },
     services: services ?? [],
     projects: projects ?? [],
     skills: skills ?? [],

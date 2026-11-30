@@ -282,11 +282,6 @@
     p {
       margin-bottom: 1.1rem;
     }
-    p:first-child {
-      font-size: 22px;
-      font-weight: 500;
-      line-height: 1.5;
-    }
   }
 }
 .fact-grid {
@@ -450,30 +445,15 @@
   padding: 48px 56px;
   background: var(--gradient-card);
   border: 1px solid var(--color-accent);
-  .story-eyebrow {
-    margin: 0 0 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-size: 14px;
-    opacity: 0.8;
-  }
-  h3 {
-    margin: 0 0 28px;
-    font-size: 36px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
-  }
   .story-body {
-    max-width: 760px;
+    max-width: none;
     font-size: 18px;
     line-height: 1.75;
     p {
       margin-bottom: 1.2rem;
     }
-    p:first-child {
-      font-size: 22px;
-      font-weight: 500;
+    p:last-child {
+      margin-bottom: 0;
     }
     a {
       text-decoration: underline !important;
@@ -715,4 +695,73 @@
   transform: scaleX(0);
   transform-origin: left;
   pointer-events: none;
+}
+
+/* ---------- Work cards: whole card is the link, equal size, truncated text ---------- */
+.work-section .row > [class*="col-"] {
+  display: flex;
+}
+.work-box {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  color: inherit;
+  align-items: stretch;
+  .work-img {
+    align-self: flex-start;
+  }
+  .work-text {
+    min-width: 0;
+    min-height: 240px;
+    h6 {
+      margin-bottom: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    h4 {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .tags {
+      flex-wrap: nowrap;
+      overflow: hidden;
+      li {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+    }
+    .work-summary {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .work-more {
+      margin-top: auto;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-decoration: underline transparent;
+      text-underline-offset: 4px;
+      transition: text-decoration-color 0.2s ease;
+    }
+  }
+  &:hover .work-more,
+  &:focus-visible .work-more {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Plain links (mailto, tel, in-text) use the normal text colour, not Bootstrap blue */
+a:not([class]),
+a:not([class]):hover {
+  color: inherit;
 }

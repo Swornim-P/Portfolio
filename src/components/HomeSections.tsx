@@ -321,12 +321,10 @@ export function WorkSection({ c }: { c: HomeContent }) {
             const img = imageUrl(p.image, 700)
             return (
               <div className="col-lg-6" key={p._id}>
-                <div className="work-box">
+                <Link href={`/projects/${p.slug}`} className="work-box" aria-label={`${L.viewProject}: ${p.title}`}>
                   {img && (
                     <div className="work-img">
-                      <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden="true">
-                        <Image src={img} alt="" width={700} height={525} loading="lazy" />
-                      </Link>
+                      <Image src={img} alt="" width={700} height={525} loading="lazy" />
                     </div>
                   )}
                   <div
@@ -334,9 +332,7 @@ export function WorkSection({ c }: { c: HomeContent }) {
                     style={img ? undefined : { flex: '0 0 100%', width: '100%', paddingLeft: 0 }}
                   >
                     {p.category && <h6>{p.category}</h6>}
-                    <h4>
-                      <Link href={`/projects/${p.slug}`}>{p.title}</Link>
-                    </h4>
+                    <h4>{p.title}</h4>
                     {p.stack && p.stack.length > 0 && (
                       <ul className="tags">
                         {p.stack.map((t) => (
@@ -344,14 +340,10 @@ export function WorkSection({ c }: { c: HomeContent }) {
                         ))}
                       </ul>
                     )}
-                    <p>{p.summary}</p>
-                    <div className="btn-bar">
-                      <Link href={`/projects/${p.slug}`} aria-label={`${L.viewProject}: ${p.title}`}>
-                        <Icon name="arrow-up-right" />
-                      </Link>
-                    </div>
+                    <p className="work-summary">{p.summary}</p>
+                    <span className="work-more">{L.viewProject}</span>
                   </div>
-                </div>
+                </Link>
               </div>
             )
           })}

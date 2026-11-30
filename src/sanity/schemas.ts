@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { fallbackLabels } from '@/lib/fallback'
+import { SectionsInput } from './SectionsInput'
 import { defaultSections, SECTION_OPTIONS } from '@/lib/sections'
 
 const order = defineField({ name: 'order', title: 'Order', type: 'number', initialValue: 100 })
@@ -51,6 +52,7 @@ const sectionsField = defineField({
   description:
     'Top to bottom is the order on the website. Hidden sections stay in the code and Studio; they just are not shown.',
   type: 'array',
+  components: { input: SectionsInput },
   of: [
     defineArrayMember({
       type: 'object',
@@ -189,17 +191,9 @@ export const about = defineType({
     }),
     defineField({ name: 'quote', type: 'text', rows: 2 }),
     defineField({
-      name: 'story',
-      title: 'A little more about me (your story)',
-      description:
-        'Shown as its own section. Reorder or hide it under Site settings > Sections.',
-      type: 'array',
-      of: [{ type: 'block' }],
-    }),
-    defineField({
       name: 'journey',
       title: 'Card under "My journey"',
-      description: 'A full-width card shown below the experience timeline.',
+      description: 'A card shown under the "My journey" heading, beside the timeline.',
       type: 'object',
       fields: [
         defineField({ name: 'title', type: 'string' }),
@@ -208,6 +202,21 @@ export const about = defineType({
       ],
     }),
     altImage('photo', 'Photo'),
+  ],
+})
+
+export const story = defineType({
+  name: 'story',
+  title: 'A little more about me (story)',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'body',
+      title: 'Your story',
+      description: 'Shown as its own section. Reorder or hide it under Site settings > Sections.',
+      type: 'array',
+      of: [{ type: 'block' }],
+    }),
   ],
 })
 
@@ -380,6 +389,7 @@ export const schemaTypes = [
   siteSettings,
   hero,
   about,
+  story,
   service,
   project,
   skillGroup,
@@ -390,6 +400,6 @@ export const schemaTypes = [
   post,
 ]
 
-export const singletons = ['siteSettings', 'hero', 'about']
+export const singletons = ['siteSettings', 'hero', 'about', 'story']
 
 
