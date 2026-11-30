@@ -1,0 +1,29 @@
+/*
+ * Ready-made palettes. To make one permanent, copy its four values into :root in src/app/globals.css.
+ * In development, the "Colors" button (bottom-right) switches between these live.
+ * Each palette only sets the four tokens; shades and gradients derive automatically.
+ */
+[data-palette='midnight'] {
+  --color-bg: #00041a;
+  --color-surface: #07123a;
+  --color-accent: #1b3a8a;
+  --color-text: #fcf1d0;
+}
+[data-palette='ink'] {
+  --color-bg: #02051c;
+  --color-surface: #0b1233;
+  --color-accent: #2b3f8f;
+  --color-text: #f5ebcb;
+}
+[data-palette='royal'] {
+  --color-bg: #030a3d;
+  --color-surface: #0e1f5c;
+  --color-accent: #3150a8;
+  --color-text: #fcf1d0;
+}
+[data-palette='deep-teal'] {
+  --color-bg: #021a2b;
+  --color-surface: #0a2f45;
+  --color-accent: #1f6f8b;
+  --color-text: #fcf1d0;
+}

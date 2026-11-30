@@ -24,12 +24,20 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
 ]
 
+const externalHosts = (process.env.EXTERNAL_BLOG_HOSTS ?? '')
+  .split(',')
+  .map((h) => h.trim())
+  .filter(Boolean)
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }] },
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }, ...externalHosts.map((hostname) => ({ protocol: 'https' as const, hostname }))],
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },
 }
 
 export default nextConfig
+

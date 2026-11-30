@@ -9,6 +9,8 @@ export type BlogItem = {
   date?: string
   imageSrc?: string | null
   body: ReactNode
+  href?: string
+  excerpt?: string
 }
 
 export default function BlogGrid({ items, closeLabel }: { items: BlogItem[]; closeLabel: string }) {
@@ -35,17 +37,31 @@ export default function BlogGrid({ items, closeLabel }: { items: BlogItem[]; clo
         {items.map((p) => (
           <div className="col-lg-3 col-sm-6" key={p.id}>
             <div className="blog-post">
-              <button className="blog-open" type="button" onClick={() => setOpen(p)}>
-                {p.imageSrc && (
-                  <div className="blog-post-img">
-                    <Image src={p.imageSrc} alt="" width={500} height={400} loading="lazy" />
-                  </div>
-                )}
-                <div className="blog-post-info">
-                  {p.date && <h6>{p.date}</h6>}
-                  <h2>{p.title}</h2>
-                </div>
-              </button>
+              {(() => {
+                const inner = (
+                  <>
+                    {p.imageSrc && (
+                      <div className="blog-post-img">
+                        <Image src={p.imageSrc} alt="" width={500} height={400} loading="lazy" />
+                      </div>
+                    )}
+                    <div className="blog-post-info">
+                      {p.date && <h6>{p.date}</h6>}
+                      <h2>{p.title}</h2>
+                      {p.excerpt && <p className="blog-excerpt">{p.excerpt}</p>}
+                    </div>
+                  </>
+                )
+                return p.href ? (
+                  <a className="blog-open" href={p.href} target="_blank" rel="noopener noreferrer">
+                    {inner}
+                  </a>
+                ) : (
+                  <button className="blog-open" type="button" onClick={() => setOpen(p)}>
+                    {inner}
+                  </button>
+                )
+              })()}
             </div>
           </div>
         ))}
@@ -78,3 +94,4 @@ export default function BlogGrid({ items, closeLabel }: { items: BlogItem[]; clo
     </>
   )
 }
+

@@ -1,4 +1,5 @@
 import type { PortableTextBlock } from '@portabletext/react'
+import type { SectionSetting } from '@/lib/sections'
 
 export type SanityImage = { asset?: { _ref: string }; alt?: string; url?: string }
 export type Link = { label: string; url: string }
@@ -25,6 +26,9 @@ export type Labels = {
   aboutEyebrow: string
   aboutTitle: string
   downloadCv: string
+  factLocation: string
+  factEmail: string
+  factPhone: string
   servicesEyebrow: string
   servicesTitle: string
   experienceEyebrow: string
@@ -76,6 +80,7 @@ export type SiteSettings = {
   shareImage?: SanityImage
   cvUrl?: string
   labels: Labels
+  sections?: SectionSetting[]
 }
 export type Hero = {
   titleLead: string
@@ -86,6 +91,7 @@ export type Hero = {
 }
 export type Highlight = { _key?: string; number: string; label: string; text: string }
 export type About = {
+  facts?: { _key?: string; label: string; value: string }[]
   heading?: string
   designation?: string
   body?: PortableTextBlock[]
@@ -144,6 +150,10 @@ export type Post = {
   image?: SanityImage
   body?: PortableTextBlock[]
   text?: string[]
+  source?: 'own' | 'external'
+  externalUrl?: string
+  excerpt?: string
+  externalImage?: string
 }
 
 export type HomeContent = {
@@ -159,5 +169,8 @@ export type HomeContent = {
   brands: Brand[]
   posts: Post[]
 }
+
+
+
 
 

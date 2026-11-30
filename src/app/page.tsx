@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import ContactSection from '@/components/ContactSection'
 import {
   AboutSection,
@@ -12,24 +13,65 @@ import {
 import { BlogSection, TestimonialsSection } from '@/components/MoreSections'
 import Sidebar, { type NavItem } from '@/components/Sidebar'
 import { getHomeContent, safeUrl } from '@/lib/content'
+import { resolveSections, type SectionKey } from '@/lib/sections'
 
 export const revalidate = 3600
 
 export default async function Home() {
   const c = await getHomeContent()
   const L = c.settings.labels
-  const hasAbout = !!(c.about.body?.length || c.about.text || c.about.photo || c.about.quote)
-  const nav: (NavItem | false)[] = [
-    { id: 'home', label: L.navHome },
-    hasAbout && { id: 'about', label: L.navAbout },
-    c.services.length > 0 && { id: 'services', label: L.navServices },
-    c.projects.length > 0 && { id: 'work', label: L.navWork },
-    c.skills.length > 0 && { id: 'skills', label: L.navSkills },
-    c.experience.length > 0 && { id: 'experience', label: L.navExperience },
-    c.education.length > 0 && { id: 'education', label: L.navEducation },
-    c.posts.length > 0 && { id: 'blog', label: L.navBlog },
-    { id: 'contact', label: L.navContact },
-  ]
+  const hasAbout = !!(
+    c.about.body?.length ||
+    c.about.text ||
+    c.about.photo ||
+    c.about.quote ||
+    c.about.highlights?.length
+  )
+
+  // [has content, nav id, nav label, element] per section key
+  const registry: Record<SectionKey, { show: boolean; nav?: NavItem; node: ReactNode }> = {
+    hero: { show: true, nav: { id: 'home', label: L.navHome }, node: <HeroSection c={c} /> },
+    about: { show: hasAbout, nav: { id: 'about', label: L.navAbout }, node: <AboutSection c={c} /> },
+    services: {
+      show: c.services.length > 0,
+      nav: { id: 'services', label: L.navServices },
+      node: <ServicesSection c={c} />,
+    },
+    work: {
+      show: c.projects.length > 0,
+      nav: { id: 'work', label: L.navWork },
+      node: <WorkSection c={c} />,
+    },
+    skills: {
+      show: c.skills.length > 0,
+      nav: { id: 'skills', label: L.navSkills },
+      node: <SkillsSection c={c} />,
+    },
+    experience: {
+      show: c.experience.length > 0,
+      nav: { id: 'experience', label: L.navExperience },
+      node: <ExperienceSection c={c} />,
+    },
+    education: {
+      show: c.education.length > 0,
+      nav: { id: 'education', label: L.navEducation },
+      node: <EducationSection c={c} />,
+    },
+    testimonials: {
+      show: c.testimonials.length + c.brands.length > 0,
+      node: <TestimonialsSection c={c} />,
+    },
+    blog: {
+      show: c.posts.length > 0,
+      nav: { id: 'blog', label: L.navBlog },
+      node: <BlogSection c={c} />,
+    },
+    contact: { show: true, nav: { id: 'contact', label: L.navContact }, node: <ContactSection c={c} /> },
+  }
+
+  const order = resolveSections(c.settings.sections).filter((k) => registry[k].show)
+  const nav = order.flatMap((k) => (registry[k].nav ? [registry[k].nav as NavItem] : []))
+
   const socials = c.settings.socials.flatMap((s) => {
     const url = safeUrl(s.url)
     return url ? [{ label: s.label, url }] : []
@@ -43,23 +85,11 @@ export default async function Home() {
   }
   return (
     <>
-      <Sidebar
-        brand={c.settings.siteName}
-        skipLabel={L.skipLink}
-        items={nav.filter((n): n is NavItem => !!n)}
-        socials={socials}
-      />
+      <Sidebar brand={c.settings.siteName} skipLabel={L.skipLink} items={nav} socials={socials} />
       <main id="main" className="wrapper">
-        <HeroSection c={c} />
-        <AboutSection c={c} />
-        <ServicesSection c={c} />
-        <WorkSection c={c} />
-        <SkillsSection c={c} />
-        <ExperienceSection c={c} />
-        <EducationSection c={c} />
-        <TestimonialsSection c={c} />
-        <BlogSection c={c} />
-        <ContactSection c={c} />
+        {order.map((k) => (
+          <div key={k}>{registry[k].node}</div>
+        ))}
         <Footer settings={c.settings} />
       </main>
       <script
@@ -70,5 +100,3 @@ export default async function Home() {
     </>
   )
 }
-
-

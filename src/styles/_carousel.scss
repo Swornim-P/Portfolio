@@ -147,7 +147,8 @@
     padding-top: 30px;
   }
 }
-.blog-post button.blog-open {
+.blog-post button.blog-open,
+.blog-post a.blog-open {
   all: unset;
   display: block;
   width: 100%;
@@ -157,3 +158,15 @@
     outline: 3px solid var(--color-text);
   }
 }
+
+.blog-excerpt {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+

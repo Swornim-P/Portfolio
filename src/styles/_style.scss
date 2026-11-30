@@ -1,7 +1,7 @@
 /* Background
 -------------------------------*/
 body {
-  background-color: var(--color-bg) !important;
+  background: var(--color-bg) var(--gradient-page) fixed !important;
   color: var(--color-text) !important;
   font-family: var(--font-sans);
   --bs-body-font-weight: 400 !important;
@@ -595,6 +595,7 @@ a {
     }
   }
 }
+
 
 
 

@@ -67,7 +67,7 @@ img {
   background: var(--color-bg);
 }
 .bg-surface {
-  background: var(--color-surface);
+  background: var(--gradient-surface);
 }
 
 .skip-link {
@@ -125,3 +125,4 @@ img {
   --bs-link-color: var(--color-text);
   --bs-link-hover-color: var(--color-text);
 }
+

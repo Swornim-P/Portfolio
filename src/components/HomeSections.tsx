@@ -4,6 +4,7 @@ import { PortableText } from '@portabletext/react'
 import { imageUrl } from '@/sanity/client'
 import type { HomeContent, SiteSettings } from '@/sanity/types'
 import Icon, { type IconName } from './Icon'
+import Reveal from './Reveal'
 import ServicesAccordion from './ServicesAccordion'
 
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
@@ -79,77 +80,93 @@ export function HeroSection({ c }: { c: HomeContent }) {
 export function AboutSection({ c }: { c: HomeContent }) {
   const { about, settings } = c
   const L = settings.labels
-  const photo = imageUrl(about.photo, 800)
+  const photo = imageUrl(about.photo, 900)
   const hasContent =
     about.body?.length || about.text || photo || about.highlights?.length || about.quote
   if (!hasContent) return null
-  const info: [IconName, string | undefined][] = [
-    ['phone', settings.phone],
-    ['mail', settings.email],
-    ['pin', settings.location],
+  const facts: { key: string; icon?: IconName; label: string; value: string }[] = [
+    ...(settings.location ? [{ key: 'loc', icon: 'pin' as IconName, label: L.factLocation, value: settings.location }] : []),
+    ...(settings.email ? [{ key: 'mail', icon: 'mail' as IconName, label: L.factEmail, value: settings.email }] : []),
+    ...(settings.phone ? [{ key: 'tel', icon: 'phone' as IconName, label: L.factPhone, value: settings.phone }] : []),
+    ...(about.facts ?? []).map((f, i) => ({ key: f._key ?? `f${i}`, label: f.label, value: f.value })),
   ]
   return (
     <section id="about" className="section about-section">
-      <div className="container">
+      <Reveal className="container">
         <SectionHeading eyebrow={L.aboutEyebrow} title={L.aboutTitle} />
-        <div className="row gy-4">
+        <div className="row gy-5">
           <div className="col-lg-5">
             <div className="about-left">
-              {photo && (
-                <div className="about-avatar">
-                  <Image src={photo} alt={about.photo?.alt ?? ''} width={800} height={800} />
+              {photo ? (
+                <div className="about-photo">
+                  <Image src={photo} alt={about.photo?.alt ?? ''} width={900} height={1000} priority />
+                </div>
+              ) : (
+                <div className="about-photo monogram" aria-hidden="true">
+                  <span>
+                    {(about.heading ?? settings.siteName)
+                      .split(' ')
+                      .map((w) => w[0])
+                      .join('')
+                      .slice(0, 2)}
+                  </span>
                 </div>
               )}
               <h3>{about.heading ?? settings.siteName}</h3>
-              {about.designation && <p>{about.designation}</p>}
-              {settings.cvUrl && (
-                <div className="btn-bar">
+              {about.designation && <p className="about-role">{about.designation}</p>}
+              <div className="btn-bar about-actions">
+                {settings.cvUrl && (
                   <a className="px-btn" href={settings.cvUrl} download>
                     {L.downloadCv} <Icon name="download" />
                   </a>
-                </div>
-              )}
+                )}
+                <a className="px-btn dark" href="#contact">
+                  {L.heroCta} <Icon name="arrow-up-right" />
+                </a>
+            {facts.length > 0 && (
+              <dl className="fact-grid">
+                {facts.map((f) => (
+                  <div className="fact" key={f.key}>
+                    {f.icon && (
+                      <span className="fact-icon">
+                        <Icon name={f.icon} />
+                      </span>
+                    )}
+                    <div>
+                      <dt>{f.label}</dt>
+                      <dd>{f.value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            )}
+              </div>
             </div>
           </div>
           <div className="col-lg-7 ps-xl-5">
             <div className="about-bio">
               {about.body?.length ? <PortableText value={about.body} /> : <p>{about.text}</p>}
             </div>
-            <div className="about-contact row gx-lg-5">
-              {info.map(([icon, value]) =>
-                value ? (
-                  <div className="col-sm-6" key={icon}>
-                    <p>
-                      <Icon name={icon} /> <span>{value}</span>
-                    </p>
+            {about.highlights && about.highlights.length > 0 && (
+              <div className="stat-grid">
+                {about.highlights.map((h) => (
+                  <div className="stat-card" key={h._key ?? h.number + h.label}>
+                    <strong>{h.number}</strong>
+                    <span className="stat-label">{h.label}</span>
+                    {h.text && <p>{h.text}</p>}
                   </div>
-                ) : null,
-              )}
-            </div>
-            {(about.highlights?.length || about.quote) && (
-              <div className="about-exp">
-                <div className="row gy-4">
-                  {about.highlights?.map((h) => (
-                    <div className="col-md-6" key={h._key ?? h.number + h.label}>
-                      <div className="a-number">
-                        <h6>{h.number}</h6>
-                        <span>{h.label}</span>
-                      </div>
-                      <p className="lead">{h.text}</p>
-                    </div>
-                  ))}
-                </div>
-                {about.quote && (
-                  <blockquote>
-                    <Icon name="quote" />
-                    <p>{about.quote}</p>
-                  </blockquote>
-                )}
+                ))}
               </div>
+            )}
+            {about.quote && (
+              <blockquote className="about-quote">
+                <Icon name="quote" />
+                <p>{about.quote}</p>
+              </blockquote>
             )}
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -160,7 +177,7 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
   if (!experience.length) return null
   return (
     <section id="experience" className="section experience-section bg-surface">
-      <div className="container">
+      <Reveal className="container">
         <div className="row gy-5">
           <div className="col-lg-5">
             <div className="section-heading">
@@ -190,7 +207,7 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
             </ul>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -200,7 +217,7 @@ export function EducationSection({ c }: { c: HomeContent }) {
   if (!c.education.length) return null
   return (
     <section id="education" className="section education-section">
-      <div className="container">
+      <Reveal className="container">
         <div className="row gy-5">
           <div className="col-lg-5">
             <SectionHeading eyebrow={L.educationEyebrow} title={L.educationTitle} />
@@ -219,7 +236,7 @@ export function EducationSection({ c }: { c: HomeContent }) {
             </ul>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -237,10 +254,10 @@ export function ServicesSection({ c }: { c: HomeContent }) {
   }))
   return (
     <section id="services" className="section services-section bg-surface">
-      <div className="container">
+      <Reveal className="container">
         <SectionHeading eyebrow={L.servicesEyebrow} title={L.servicesTitle} />
         <ServicesAccordion items={items} />
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -250,7 +267,7 @@ export function WorkSection({ c }: { c: HomeContent }) {
   if (!c.projects.length) return null
   return (
     <section id="work" className="section work-section">
-      <div className="container">
+      <Reveal className="container">
         <SectionHeading eyebrow={L.workEyebrow} title={L.workTitle} />
         <div className="row gy-5">
           {c.projects.map((p) => {
@@ -292,7 +309,7 @@ export function WorkSection({ c }: { c: HomeContent }) {
             )
           })}
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -302,7 +319,7 @@ export function SkillsSection({ c }: { c: HomeContent }) {
   if (!c.skills.length) return null
   return (
     <section id="skills" className="section skills-section">
-      <div className="container">
+      <Reveal className="container">
         <SectionHeading eyebrow={L.skillsEyebrow} title={L.skillsTitle} />
         <div className="row gy-4 skills-grid">
           {c.skills.map((g) => (
@@ -318,7 +335,7 @@ export function SkillsSection({ c }: { c: HomeContent }) {
             </div>
           ))}
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -337,4 +354,6 @@ export function Footer({ settings }: { settings: SiteSettings }) {
     </footer>
   )
 }
+
+
 

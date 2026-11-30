@@ -1,7 +1,7 @@
 // Seeds Sanity with the template's placeholder content so every section is visible in the Studio.
 // Safe to re-run: uses createIfNotExists, so documents you already edited are never overwritten.
 // Needs SANITY_API_WRITE_TOKEN (Editor token) in .env.local. Run: npm run seed
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync } from 'node:fs'
 import path from 'node:path'
 import { createClient } from 'next-sanity'
 
@@ -17,6 +17,7 @@ const imgDir = path.join(process.cwd(), 'public', 'images')
 const cache = new Map()
 
 async function image(file, alt) {
+  if (!existsSync(path.join(imgDir, file))) return undefined // images were removed locally; upload your own in the Studio
   if (!cache.has(file)) {
     const asset = await client.assets.upload('image', createReadStream(path.join(imgDir, file)), { filename: file })
     cache.set(file, asset._id)
@@ -37,7 +38,7 @@ const blocks = (...texts) =>
 const docs = []
 const add = (d) => docs.push(d)
 
-add({
+const aboutDoc = {
   _id: 'about',
   _type: 'about',
   heading: 'Swornim Pangeni',
@@ -48,8 +49,13 @@ add({
     { _key: 'h1', number: '00+', label: 'Highlight number', text: para },
     { _key: 'h2', number: '00+', label: 'Another highlight', text: para },
   ],
+  facts: [
+    { _key: 'f1', label: 'Focus', value: 'Agentic AI and web' },
+    { _key: 'f2', label: 'Studying', value: 'Final year' },
+  ],
   photo: await image('about-banner.png', 'Portrait of Swornim Pangeni'),
-})
+}
+add(aboutDoc)
 
 ;['Web design', 'Apps', 'AI-assisted builds', 'Data'].forEach((title, i) =>
   add({ _id: `service-${i + 1}`, _type: 'service', title, tagline: 'Short line about this service', description: para, order: i + 1 }),
@@ -115,5 +121,15 @@ for (const d of docs) {
   await client.createIfNotExists(d)
   if (!before) created++
 }
+// Fill the About document if it exists but is empty, and add the section order/visibility list.
+const { _id: _a, _type: _t, ...aboutFields } = aboutDoc
+await client.patch('about').setIfMissing(aboutFields).commit()
+const order = ['hero', 'about', 'services', 'work', 'skills', 'experience', 'education', 'testimonials', 'blog', 'contact']
+await client.patch('siteSettings').setIfMissing({ sections: order.map((section, i) => ({ _key: `s${i}`, _type: 'sectionItem', section, visible: section !== 'services' })) }).commit()
+
 console.log(`Done. Created ${created} new documents, left ${docs.length - created} existing ones untouched.`)
 console.log('Publish happens automatically (no drafts). Reload the site.')
+
+
+
+

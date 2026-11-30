@@ -1,8 +1,46 @@
+/*
+ * COLOUR TOKENS: the only place raw colours live.
+ * Change these four values (or switch palette in src/styles/palettes.css) and the whole site follows.
+ * Everything below the four tokens is DERIVED from them: deeper shades and gradients.
+ * Tip: in development, use the "Colors" button (bottom-right) to try values live.
+ */
 :root {
-  --color-bg: #010736;
-  --color-surface: #0d1c42;
-  --color-accent: #22396f;
-  --color-text: #fcf1d0;
+  --color-bg: #05070a;
+  --color-surface: #161e2c;
+  --color-accent: #588f00;
+  --color-text: #f1f5f9;
+  --depth: 100%;
+
+  /* Derived deeper shades (same hue, lower lightness). */
+  --bg-deep: oklch(from var(--color-bg) calc(l * 0.55) c h);
+  --surface-deep: oklch(from var(--color-surface) calc(l * 0.6) c h);
+  --accent-soft: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  --accent-glow: color-mix(in srgb, var(--color-accent) 85%, transparent);
+
+  /* Derived gradients, used across the site. */
+  --gradient-page: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-deep) var(--depth), var(--color-bg)) 0%,
+    var(--color-bg) 60%
+  );
+  --gradient-surface: linear-gradient(
+    160deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--surface-deep) var(--depth), var(--color-surface)) 100%
+  );
+  --gradient-card: linear-gradient(
+    145deg,
+    var(--color-surface),
+    color-mix(in srgb, var(--surface-deep) var(--depth), var(--color-surface))
+  );
+  --gradient-sidebar: linear-gradient(
+    190deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--bg-deep) var(--depth), var(--color-surface)) 100%
+  );
+  --gradient-hero:
+    radial-gradient(ellipse at 15% 15%, var(--accent-glow), transparent 55%),
+    radial-gradient(ellipse at 90% 90%, var(--accent-soft), transparent 50%), var(--gradient-surface);
+
   color-scheme: dark;
 }
-

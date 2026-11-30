@@ -25,6 +25,9 @@ export const fallbackLabels: Labels = {
   aboutEyebrow: 'Nice to meet you!',
   aboutTitle: 'About me',
   downloadCv: 'Download CV',
+  factLocation: 'Based in',
+  factEmail: 'Email',
+  factPhone: 'Phone',
   servicesEyebrow: 'My services',
   servicesTitle: 'What I offer',
   experienceEyebrow: 'Experience',
@@ -91,5 +94,6 @@ export const fallback: HomeContent = {
   brands: [],
   posts: [],
 }
+
 
 

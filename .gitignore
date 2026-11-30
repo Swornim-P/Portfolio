@@ -25,3 +25,7 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel
 !.env.example
+
+
+#Specific files
+/AGENTS.md

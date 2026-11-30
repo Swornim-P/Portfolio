@@ -1,6 +1,7 @@
 import type { HomeContent } from '@/sanity/types'
 import ContactForm from './ContactForm'
 import Icon, { type IconName } from './Icon'
+import Reveal from './Reveal'
 import { SectionHeading } from './HomeSections'
 
 export default function ContactSection({ c }: { c: HomeContent }) {
@@ -13,7 +14,7 @@ export default function ContactSection({ c }: { c: HomeContent }) {
   ]
   return (
     <section id="contact" className="section contact-section">
-      <div className="container">
+      <Reveal className="container">
         <div className="row gy-5">
           <div className="col-lg-5">
             <SectionHeading eyebrow={L.contactEyebrow} title={L.contactTitle} />
@@ -52,7 +53,7 @@ export default function ContactSection({ c }: { c: HomeContent }) {
             </div>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

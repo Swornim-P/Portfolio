@@ -1,7 +1,9 @@
 import Image from 'next/image'
 import { PortableText } from '@portabletext/react'
 import { imageUrl } from '@/sanity/client'
+import { safeUrl } from '@/lib/content'
 import type { HomeContent } from '@/sanity/types'
+import Reveal from './Reveal'
 import BlogGrid, { type BlogItem } from './BlogGrid'
 import { SectionHeading } from './HomeSections'
 
@@ -10,7 +12,7 @@ export function TestimonialsSection({ c }: { c: HomeContent }) {
   if (!c.testimonials.length && !c.brands.length) return null
   return (
     <section id="testimonials" className="section testimonials-section bg-surface">
-      <div className="container">
+      <Reveal className="container">
         {c.testimonials.length > 0 && (
           <>
             <SectionHeading eyebrow={L.testimonialEyebrow} title={L.testimonialTitle} />
@@ -59,7 +61,7 @@ export function TestimonialsSection({ c }: { c: HomeContent }) {
             </div>
           </div>
         )}
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -71,7 +73,9 @@ export function BlogSection({ c }: { c: HomeContent }) {
     id: p._id,
     title: p.title,
     date: p.date,
-    imageSrc: imageUrl(p.image, 700),
+    imageSrc: imageUrl(p.image, 700) ?? p.externalImage ?? null,
+    href: p.source === 'external' ? safeUrl(p.externalUrl) : undefined,
+    excerpt: p.excerpt,
     body: p.body?.length ? (
       <PortableText value={p.body} />
     ) : (
@@ -84,10 +88,12 @@ export function BlogSection({ c }: { c: HomeContent }) {
   }))
   return (
     <section id="blog" className="section blog-section bg-surface">
-      <div className="container">
+      <Reveal className="container">
         <SectionHeading eyebrow={L.blogEyebrow} title={L.blogTitle} />
         <BlogGrid items={items} closeLabel={L.closeLabel} />
-      </div>
+      </Reveal>
     </section>
   )
 }
+
+

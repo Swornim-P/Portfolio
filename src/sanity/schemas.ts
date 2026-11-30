@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { fallbackLabels } from '@/lib/fallback'
+import { defaultSections, SECTION_OPTIONS } from '@/lib/sections'
 
 const order = defineField({ name: 'order', title: 'Order', type: 'number', initialValue: 100 })
 
@@ -43,6 +44,43 @@ const labelsField = defineField({
   ),
 })
 
+/** Drag to reorder; toggle Visible to show or hide a section on the site. */
+const sectionsField = defineField({
+  name: 'sections',
+  title: 'Sections: drag to reorder, switch Visible on/off',
+  description:
+    'Top to bottom is the order on the website. Hidden sections stay in the code and Studio; they just are not shown.',
+  type: 'array',
+  of: [
+    defineArrayMember({
+      type: 'object',
+      name: 'sectionItem',
+      fields: [
+        defineField({
+          name: 'section',
+          type: 'string',
+          options: { list: SECTION_OPTIONS.map((o) => ({ ...o })), layout: 'dropdown' },
+          validation: (r) => r.required(),
+        }),
+        defineField({ name: 'visible', type: 'boolean', initialValue: true }),
+      ],
+      preview: {
+        select: { section: 'section', visible: 'visible' },
+        prepare: ({ section, visible }) => ({
+          title: SECTION_OPTIONS.find((o) => o.value === section)?.title ?? section,
+          subtitle: visible === false ? 'Hidden' : 'Visible',
+        }),
+      },
+    }),
+  ],
+  initialValue: defaultSections.map((s, i) => ({ _key: `s${i}`, _type: 'sectionItem', ...s })),
+  validation: (r) =>
+    r.custom((items) => {
+      const keys = ((items as { section?: string }[] | undefined) ?? []).map((i) => i.section)
+      return new Set(keys).size === keys.length || 'Each section can be listed only once.'
+    }),
+})
+
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Site settings',
@@ -73,6 +111,7 @@ export const siteSettings = defineType({
     }),
     ...seoFields,
     altImage('shareImage', 'Share image'),
+    sectionsField,
     labelsField,
   ],
 })
@@ -109,6 +148,21 @@ export const about = defineType({
             defineField({ name: 'label', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'text', type: 'text', rows: 3 }),
           ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'facts',
+      title: 'Quick facts (e.g. Based in / Focus / Languages)',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({ name: 'label', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'value', type: 'string', validation: (r) => r.required() }),
+          ],
+          preview: { select: { title: 'label', subtitle: 'value' } },
         }),
       ],
     }),
@@ -227,11 +281,59 @@ export const post = defineType({
   title: 'Blog post',
   type: 'document',
   fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'date', type: 'date' }),
-    altImage('image', 'Image'),
-    defineField({ name: 'body', type: 'array', of: [{ type: 'block' }] }),
+    defineField({
+      name: 'source',
+      title: 'Where is this post?',
+      type: 'string',
+      options: {
+        layout: 'radio',
+        list: [
+          { title: 'Written here (opens in a popup)', value: 'own' },
+          { title: 'Published on another site (link out)', value: 'external' },
+        ],
+      },
+      initialValue: 'own',
+    }),
+    defineField({
+      name: 'externalUrl',
+      title: 'Post URL',
+      description: 'Title, date, image and summary are read from this page automatically. The site must be listed in EXTERNAL_BLOG_HOSTS.',
+      type: 'url',
+      validation: (r) =>
+        r
+          .uri({ scheme: ['https'] })
+          .custom((v, ctx) => ((ctx.document as { source?: string } | undefined)?.source === 'external' && !v ? 'Required' : true)),
+      hidden: ({ document }) => document?.source !== 'external',
+    }),
+    defineField({
+      name: 'title',
+      description: 'For linked posts: leave empty to use the page title.',
+      type: 'string',
+      validation: (r) =>
+        r.custom((v, ctx) => ((ctx.document as { source?: string } | undefined)?.source !== 'external' && !v ? 'Required' : true)),
+    }),
+    defineField({
+      name: 'date',
+      description: 'For linked posts: leave empty to use the published date from the page.',
+      type: 'date',
+    }),
+    altImage('image', 'Image (for linked posts: overrides the page image)'),
+    defineField({
+      name: 'excerpt',
+      title: 'Summary (linked posts)',
+      description: 'Leave empty to use the page description.',
+      type: 'text',
+      rows: 3,
+      hidden: ({ document }) => document?.source !== 'external',
+    }),
+    defineField({
+      name: 'body',
+      type: 'array',
+      of: [{ type: 'block' }],
+      hidden: ({ document }) => document?.source === 'external',
+    }),
   ],
+  preview: { select: { title: 'title', subtitle: 'externalUrl' } },
 })
 
 export const schemaTypes = [
