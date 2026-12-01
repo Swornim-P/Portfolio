@@ -1,29 +1,195 @@
 /*
- * Ready-made palettes. To make one permanent, copy its four values into :root in src/app/globals.css.
+ * Ready-made palettes, selectable by visitors (see src/lib/palettes.ts).
+ * The default palette, white & black, lives in :root in src/app/globals.css.
  * In development, the "Colors" button (bottom-right) switches between these live.
- * Each palette only sets the four tokens; shades and gradients derive automatically.
+ *
+ * Every palette sets the same ten roles:
+ *   surfaces  bg, bg-alt, surface, border
+ *   brand     primary, secondary, accent, on-primary (text placed on primary fills)
+ *   text      text, text-secondary
+ * Rules: surface must be lighter than bg and bg-alt (dark themes) so cards stand out on both bands;
+ * text AND text-secondary need 4.5:1 on bg, bg-alt AND surface (components use them on any of the three);
+ * on-primary needs 4.5:1 on primary; accent is used sparingly for small highlights.
  */
 [data-palette='midnight'] {
   --color-bg: #00041a;
-  --color-surface: #07123a;
-  --color-accent: #1b3a8a;
+  --color-bg-alt: #050c2c;
+  --color-surface: #0b1640;
+  --color-border: #1e2c66;
+  --color-primary: #2b4fb8;
+  --color-secondary: #4aa3c7;
+  --color-accent: #f0b429;
+  --color-on-primary: #fcf1d0;
   --color-text: #fcf1d0;
+  --color-text-secondary: #b5b9cf;
 }
 [data-palette='ink'] {
   --color-bg: #02051c;
-  --color-surface: #0b1233;
-  --color-accent: #2b3f8f;
+  --color-bg-alt: #080e2e;
+  --color-surface: #121a42;
+  --color-border: #263066;
+  --color-primary: #3f57b3;
+  --color-secondary: #7c6fd6;
+  --color-accent: #f2c14e;
+  --color-on-primary: #f5ebcb;
   --color-text: #f5ebcb;
+  --color-text-secondary: #b3b6cc;
 }
 [data-palette='royal'] {
   --color-bg: #030a3d;
-  --color-surface: #0e1f5c;
-  --color-accent: #3150a8;
+  --color-bg-alt: #081553;
+  --color-surface: #13296e;
+  --color-border: #2a4290;
+  --color-primary: #3a5cc0;
+  --color-secondary: #35b6c4;
+  --color-accent: #ffb547;
+  --color-on-primary: #fcf1d0;
   --color-text: #fcf1d0;
+  --color-text-secondary: #bcc3e0;
 }
 [data-palette='deep-teal'] {
   --color-bg: #021a2b;
-  --color-surface: #0a2f45;
-  --color-accent: #1f6f8b;
+  --color-bg-alt: #052338;
+  --color-surface: #0e3a55;
+  --color-border: #1d5573;
+  --color-primary: #16708a;
+  --color-secondary: #5fb98a;
+  --color-accent: #f4b860;
+  --color-on-primary: #fcf1d0;
   --color-text: #fcf1d0;
+  --color-text-secondary: #b4c8cf;
+}
+[data-palette='forest'] {
+  --color-bg: #060a07;
+  --color-bg-alt: #0c130e;
+  --color-surface: #16221a;
+  --color-border: #2a3d2f;
+  --color-primary: #3d7a2b;
+  --color-secondary: #3f9c8f;
+  --color-accent: #e3b341;
+  --color-on-primary: #eef4ec;
+  --color-text: #eef4ec;
+  --color-text-secondary: #9db0a1;
+}
+[data-palette='plum'] {
+  --color-bg: #0b0610;
+  --color-bg-alt: #130b1c;
+  --color-surface: #21152e;
+  --color-border: #3a2752;
+  --color-primary: #8a4fc7;
+  --color-secondary: #d65f9c;
+  --color-accent: #f0b84a;
+  --color-on-primary: #f4eefa;
+  --color-text: #f4eefa;
+  --color-text-secondary: #b3a6c4;
+}
+/* Light theme */
+[data-palette='paper'] {
+  --color-bg: #f8fafc;
+  --color-bg-alt: #eef2f7;
+  --color-surface: #ffffff;
+  --color-border: #d5dde8;
+  --color-primary: #3f6f00;
+  --color-secondary: #1f6f8b;
+  --color-accent: #92560a;
+  --color-on-primary: #ffffff;
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  color-scheme: light;
+}
+
+/* ---------- Pastel and light ---------- */
+[data-palette='peach'] {
+  --color-bg: #fff8f3;
+  --color-bg-alt: #ffeee3;
+  --color-surface: #ffffff;
+  --color-border: #f0d3c1;
+  --color-primary: #f0a58a;
+  --color-secondary: #a8c8b0;
+  --color-accent: #c2410c;
+  --color-on-primary: #3a1f14;
+  --color-text: #3a1f14;
+  --color-text-secondary: #7a4a38;
+  color-scheme: light;
+}
+[data-palette='mint'] {
+  --color-bg: #f4fbf7;
+  --color-bg-alt: #e4f5ec;
+  --color-surface: #ffffff;
+  --color-border: #c3e4d2;
+  --color-primary: #7fcfaa;
+  --color-secondary: #9bbfe6;
+  --color-accent: #b45309;
+  --color-on-primary: #10301f;
+  --color-text: #10301f;
+  --color-text-secondary: #3d6350;
+  color-scheme: light;
+}
+[data-palette='lavender'] {
+  --color-bg: #f8f6ff;
+  --color-bg-alt: #ece8fb;
+  --color-surface: #ffffff;
+  --color-border: #d4cdf1;
+  --color-primary: #b3a1f0;
+  --color-secondary: #f1a9c8;
+  --color-accent: #b45309;
+  --color-on-primary: #251c47;
+  --color-text: #251c47;
+  --color-text-secondary: #554d80;
+  color-scheme: light;
+}
+[data-palette='sky'] {
+  --color-bg: #f3faff;
+  --color-bg-alt: #e1f1fc;
+  --color-surface: #ffffff;
+  --color-border: #bfdcf0;
+  --color-primary: #8cc4f0;
+  --color-secondary: #8fddc9;
+  --color-accent: #c2410c;
+  --color-on-primary: #0f2c45;
+  --color-text: #0f2c45;
+  --color-text-secondary: #3f5f7a;
+  color-scheme: light;
+}
+[data-palette='butter'] {
+  --color-bg: #fffcee;
+  --color-bg-alt: #fdf4cc;
+  --color-surface: #ffffff;
+  --color-border: #ecdfa6;
+  --color-primary: #f2cf55;
+  --color-secondary: #a9cfae;
+  --color-accent: #b4361c;
+  --color-on-primary: #33290c;
+  --color-text: #33290c;
+  --color-text-secondary: #685a25;
+  color-scheme: light;
+}
+[data-palette='rose'] {
+  --color-bg: #fff6f8;
+  --color-bg-alt: #ffe6ed;
+  --color-surface: #ffffff;
+  --color-border: #f2c9d5;
+  --color-primary: #f2a1b9;
+  --color-secondary: #c3b0ec;
+  --color-accent: #9f1d47;
+  --color-on-primary: #40101f;
+  --color-text: #40101f;
+  --color-text-secondary: #7d3a50;
+  color-scheme: light;
+}
+
+/* ---------- Monochrome ---------- */
+/* Black page, white text */
+[data-palette='black-white'] {
+  --color-bg: #000000;
+  --color-bg-alt: #0c0c0c;
+  --color-surface: #1a1a1a;
+  --color-border: #3a3a3a;
+  --color-primary: #ffffff;
+  --color-secondary: #bdbdbd;
+  --color-accent: #ffffff;
+  --color-on-primary: #000000;
+  --color-text: #ffffff;
+  --color-text-secondary: #b8b8b8;
+  color-scheme: dark;
 }

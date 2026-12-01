@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import PalettePicker from './PalettePicker'
 
 export type NavItem = { id: string; label: string }
 export type SocialItem = { label: string; url: string }
@@ -106,11 +107,18 @@ export default function Sidebar({
             ))}
           </ul>
         </nav>
+        <PalettePicker />
         {socials.length > 0 && (
           <ul className="nav social-link">
             {socials.map((s) => (
               <li key={s.url}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  title={s.label}
+                >
                   {s.label.slice(0, 2)}
                 </a>
               </li>

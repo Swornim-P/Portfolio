@@ -3,7 +3,7 @@ description: Portfolio project rules
 alwaysApply: true
 ---
 
-- Use only the four color tokens (`--color-bg`, `--color-surface`, `--color-accent`, `--color-text`); never write raw hex values in components.
+- Use only the palette role tokens defined in `src/app/globals.css`: `--color-bg`, `--color-bg-alt`, `--color-surface`, `--color-border`, `--color-primary`, `--color-secondary`, `--color-accent`, `--color-text`, `--color-text-secondary`. Never write raw hex values in components. Sections alternate `bg-alt` / `bg` by render order (see `_effects.scss`); do not set section backgrounds individually. New palettes go in `src/styles/palettes.css` and must define all nine roles.
 - Ask before adding any dependency; state what it is and why. Verify it exists on npm.
 - Never use `dangerouslySetInnerHTML`, never put secrets in client code, never loosen CORS or CSP to fix an error.
 - Keep changes to the files the task names and explain the diff briefly.

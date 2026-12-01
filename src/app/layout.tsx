@@ -6,6 +6,7 @@ import '@/styles/palettes.css'
 import '@/styles/main.scss'
 import ThemeLab from '@/components/ThemeLab'
 import { getHomeContent } from '@/lib/content'
+import { getSiteUrl } from '@/lib/site'
 import { imageUrl } from '@/sanity/client'
 
 const font = IBM_Plex_Sans({
@@ -15,17 +16,19 @@ const font = IBM_Plex_Sans({
   display: 'swap',
 })
 
-export const viewport: Viewport = { themeColor: '#010736' }
+export const viewport: Viewport = { themeColor: '#ffffff' }
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getHomeContent()
-  const base = process.env.NEXT_PUBLIC_SITE_URL || settings.siteUrl || 'http://localhost:3000'
+  const base = await getSiteUrl()
   const share = imageUrl(settings.shareImage, 1200)
   return {
     metadataBase: new URL(base),
-    title: { default: settings.seoTitle ?? settings.siteName, template: `%s | ${settings.siteName}` },
+    title: {
+      default: settings.seoTitle ?? settings.siteName,
+      template: `%s | ${settings.siteName}`,
+    },
     description: settings.seoDescription,
-    alternates: { canonical: '/' },
     openGraph: {
       title: settings.seoTitle ?? settings.siteName,
       description: settings.seoDescription,
@@ -46,4 +49,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   )
 }
-

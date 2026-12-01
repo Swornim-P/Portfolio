@@ -1,0 +1,556 @@
+/*
+ * UI effects (Aceternity / Magic UI style), pure CSS and token-derived.
+ * Only transform / opacity / background-position are animated; everything is off for reduced motion.
+ * The only JS is the pointer trail in components/PointerTrail.tsx.
+ */
+
+/* 1. Cards are positioning contexts for their decorations */
+.work-box,
+.stat-card,
+.skill-card,
+.journey-card,
+.story-card,
+.blog-post {
+  position: relative;
+}
+
+/* 2. Hero: shimmering first name + soft aurora behind the text */
+.hb-text b {
+  background: linear-gradient(
+    100deg,
+    var(--color-text) 30%,
+    color-mix(in srgb, var(--color-text) 45%, var(--color-primary)) 50%,
+    var(--color-text) 70%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -250% 0;
+  }
+}
+.hero-status {
+  backdrop-filter: blur(6px);
+}
+
+/* 3. Services: accent line grows on hover/open */
+.services-section .accordion-item {
+  .accordion-button {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 100%;
+      background: var(--color-primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    &:hover::before,
+    &:not(.collapsed)::before {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* 4. Contact: glowing focus ring on fields */
+.contact-form .form-control {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  &:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  }
+}
+
+/* 5. Sidebar: animated underline on menu links */
+.header-left-fixed .main-menu a {
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  &:hover {
+    transform: translateX(4px);
+  }
+}
+
+/* 6. Buttons: sliding sheen */
+.px-btn {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in srgb, var(--color-text) 25%, transparent) 50%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.6s ease;
+  }
+  &:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-text b {
+    animation: none;
+  }
+  .px-btn::after {
+    display: none;
+  }
+  .services-section .accordion-button::before,
+  .header-left-fixed .main-menu a {
+    transition: none;
+  }
+}
+
+/* ---------- Skills: cards with outlined index and pill chips ---------- */
+.skills-grid .skill-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  overflow: hidden;
+  background: var(--color-surface);
+  &::after {
+    display: none;
+  }
+  .skill-index {
+    position: absolute;
+    top: 6px;
+    right: 18px;
+    margin: 0;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    opacity: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--color-text) 22%, transparent);
+    transition: -webkit-text-stroke-color 0.3s ease;
+  }
+  &:hover .skill-index {
+    -webkit-text-stroke-color: var(--color-primary);
+  }
+  h5 {
+    position: relative;
+    max-width: 75%;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 32px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--color-primary);
+      transition: width 0.4s ease;
+    }
+  }
+  &:hover h5::after {
+    width: 72px;
+  }
+  li {
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 70%, transparent);
+    padding: 4px 14px;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    &:hover {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* ---------- Testimonials: bento grid ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 16px;
+  .bento-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--color-surface);
+    > svg,
+    > .icon {
+      width: 28px;
+      height: 28px;
+      margin-bottom: 16px;
+      color: var(--color-primary);
+    }
+    blockquote {
+      margin: 0 0 28px;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.55;
+    }
+    .t-lead {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: auto;
+      img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--color-primary);
+      }
+      h6 {
+        margin: 0 0 2px;
+        font-size: 15px;
+      }
+      span span {
+        font-size: 13px;
+        opacity: 0.75;
+      }
+    }
+    /* Hero tile: first quote spans 2x2 */
+    &:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+      padding: 40px;
+      justify-content: center;
+      blockquote {
+        font-size: clamp(22px, 2.4vw, 30px);
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .t-lead img {
+        width: 64px;
+        height: 64px;
+      }
+    }
+    /* Every 4th tile is wide so the grid stays varied */
+    &:nth-child(4n + 4) {
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 991px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    .bento-item:first-child {
+      grid-row: auto;
+    }
+  }
+  @media (max-width: 575px) {
+    grid-template-columns: 1fr;
+    .bento-item,
+    .bento-item:first-child,
+    .bento-item:nth-child(4n + 4) {
+      grid-column: auto;
+      padding: 24px;
+    }
+  }
+}
+
+
+
+/* ---------- Soft, flat look: hairline borders, rounded corners, shadow instead of gradients ---------- */
+.stat-card,
+.journey-card,
+.story-card,
+.blog-post,
+.fact,
+.contact-info li,
+.skill-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  &:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-soft);
+  }
+}
+.stat-card {
+  border-top-width: 1px;
+}
+.blog-post {
+  overflow: hidden;
+}
+.px-btn {
+  border-radius: 999px;
+}
+.form-control {
+  border-radius: 12px;
+}
+
+/* ---------- Projects: compact flip cards (front = image + title, back = details) ---------- */
+.work-card {
+  display: block;
+  width: 100%;
+  height: 340px;
+  color: inherit;
+  perspective: 1000px;
+  border-radius: 16px;
+  &:hover {
+    color: inherit;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+}
+.work-flip {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .work-card:hover .work-flip,
+  .work-card:focus-visible .work-flip {
+    transform: rotateY(180deg);
+  }
+}
+.work-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.work-front {
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .work-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 16px 20px 20px;
+    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    h6 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+    h4 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+    }
+  }
+  .work-index {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--color-primary);
+  }
+}
+.work-back {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  transform: rotateY(180deg);
+  h4 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .work-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+    margin-bottom: 14px;
+    font-size: 15px;
+    opacity: 0.85;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    max-height: 62px;
+    overflow: hidden;
+    li {
+      padding: 2px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      font-size: 12px;
+    }
+  }
+  .work-more {
+    margin-top: auto;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    svg {
+      width: 14px;
+      height: 14px;
+      vertical-align: -2px;
+    }
+  }
+}
+/* Touch devices cannot hover: show the front only, the whole card still links through. */
+@media (hover: none) {
+  .work-back {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-flip {
+    transition: none;
+  }
+}
+
+
+/* ---------- Palette roles ---------- */
+/* Sections alternate bg-alt / bg strictly by render order (the hero is first). */
+.wrapper > div:nth-child(odd) > section {
+  background: var(--color-bg-alt);
+}
+.wrapper > div:nth-child(even) > section {
+  background: var(--color-bg);
+}
+
+/* Secondary text */
+.section-heading p,
+.work-summary,
+.blog-excerpt,
+.r-meta,
+.t-lead span span,
+.stat-card p,
+.fact dt,
+.hero-stats dd,
+.about-role,
+.copyright {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+/* Secondary colour: outline buttons and tags */
+.px-btn.dark {
+  border-color: var(--color-secondary);
+}
+.tags li,
+.work-back .tags li {
+  border-color: color-mix(in srgb, var(--color-secondary) 70%, transparent);
+}
+
+/* Accent: small highlights only */
+.hero-status-dot,
+.work-front .work-index,
+.bento-item > svg,
+.skill-card:hover .skill-index {
+  color: var(--color-accent);
+  -webkit-text-stroke-color: var(--color-accent);
+}
+.hero-status-dot {
+  background: var(--color-accent);
+}
+.work-back .work-more {
+  color: var(--color-accent);
+}
+
+
+/* Anything filled with the primary colour uses on-primary for its text and icons */
+.tags li,
+.fact-icon,
+.r-meta span:first-child {
+  color: var(--color-on-primary);
+}
+
+/* ---------- Palette picker (sidebar) ---------- */
+.palette-picker {
+  margin: 0;
+  padding: 8px 30px 4px;
+  @media (max-width: 991px) {
+    padding: 8px 20px 4px;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  select {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* ---------- Contact rows: content vertically centred in the box ---------- */
+.contact-info li {
+  align-items: center;
+  .text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 60px;
+  }
+}
+
+/* ---------- Blog cards: proper padding all round ---------- */
+/* (.blog-section prefix: _carousel.scss is imported after this file and sets the same properties) */
+.blog-section .blog-post {
+  padding: 16px;
+  .blog-post-img {
+    border-radius: 10px;
+  }
+  .blog-post-info {
+    padding: 20px 4px 4px;
+    border-bottom: 0;
+  }
+}
+
+/* Rounded cards: no straight hover bar across the top; the border and shadow carry the hover */
+.stat-card::after,
+.fact::after {
+  display: none;
+}

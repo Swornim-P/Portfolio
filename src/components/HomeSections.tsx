@@ -21,7 +21,7 @@ export function HeroSection({ c }: { c: HomeContent }) {
   const bg = imageUrl(hero.image, 1400)
   const [first, ...rest] = hero.name.split(' ')
   return (
-    <section id="home" className="home-section bg-surface">
+    <section id="home" className="home-section">
       <div className="container">
         <div className="row min-vh-100 align-items-center">
           <div className="col-lg-7 col-xl-7 col-xxl-6">
@@ -101,10 +101,20 @@ export function AboutSection({ c }: { c: HomeContent }) {
     about.body?.length || about.text || photo || about.highlights?.length || about.quote
   if (!hasContent) return null
   const facts: { key: string; icon?: IconName; label: string; value: string }[] = [
-    ...(settings.location ? [{ key: 'loc', icon: 'pin' as IconName, label: L.factLocation, value: settings.location }] : []),
-    ...(settings.email ? [{ key: 'mail', icon: 'mail' as IconName, label: L.factEmail, value: settings.email }] : []),
-    ...(settings.phone ? [{ key: 'tel', icon: 'phone' as IconName, label: L.factPhone, value: settings.phone }] : []),
-    ...(about.facts ?? []).map((f, i) => ({ key: f._key ?? `f${i}`, label: f.label, value: f.value })),
+    ...(settings.location
+      ? [{ key: 'loc', icon: 'pin' as IconName, label: L.factLocation, value: settings.location }]
+      : []),
+    ...(settings.email
+      ? [{ key: 'mail', icon: 'mail' as IconName, label: L.factEmail, value: settings.email }]
+      : []),
+    ...(settings.phone
+      ? [{ key: 'tel', icon: 'phone' as IconName, label: L.factPhone, value: settings.phone }]
+      : []),
+    ...(about.facts ?? []).map((f, i) => ({
+      key: f._key ?? `f${i}`,
+      label: f.label,
+      value: f.value,
+    })),
   ]
   return (
     <section id="about" className="section about-section">
@@ -115,7 +125,13 @@ export function AboutSection({ c }: { c: HomeContent }) {
             <div className="about-left">
               {photo ? (
                 <div className="about-photo">
-                  <Image src={photo} alt={about.photo?.alt ?? ''} width={900} height={1000} priority />
+                  <Image
+                    src={photo}
+                    alt={about.photo?.alt ?? ''}
+                    width={900}
+                    height={1000}
+                    priority
+                  />
                 </div>
               ) : (
                 <div className="about-photo monogram" aria-hidden="true">
@@ -210,7 +226,7 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
   const L = settings.labels
   if (!experience.length) return null
   return (
-    <section id="experience" className="section experience-section bg-surface">
+    <section id="experience" className="section experience-section">
       <Reveal className="container">
         <div className="row gy-5">
           <div className="col-lg-5">
@@ -300,7 +316,7 @@ export function ServicesSection({ c }: { c: HomeContent }) {
     imageAlt: s.image?.alt,
   }))
   return (
-    <section id="services" className="section services-section bg-surface">
+    <section id="services" className="section services-section">
       <Reveal className="container">
         <SectionHeading eyebrow={L.servicesEyebrow} title={L.servicesTitle} />
         <ServicesAccordion items={items} />
@@ -317,31 +333,40 @@ export function WorkSection({ c }: { c: HomeContent }) {
       <Reveal className="container">
         <SectionHeading eyebrow={L.workEyebrow} title={L.workTitle} />
         <div className="row gy-5">
-          {c.projects.map((p) => {
+          {c.projects.map((p, i) => {
             const img = imageUrl(p.image, 700)
             return (
-              <div className="col-lg-6" key={p._id}>
-                <Link href={`/projects/${p.slug}`} className="work-box" aria-label={`${L.viewProject}: ${p.title}`}>
-                  {img && (
-                    <div className="work-img">
-                      <Image src={img} alt="" width={700} height={525} loading="lazy" />
+              <div className="col-sm-6 col-xl-4" key={p._id}>
+                <Link
+                  href={`/projects/${p.slug}`}
+                  className="work-card"
+                  aria-label={`${L.viewProject}: ${p.title}`}
+                >
+                  <div className="work-flip">
+                    <div className="work-face work-front">
+                      {img && <Image src={img} alt="" width={700} height={525} loading="lazy" />}
+                      <div className="work-caption">
+                        <span className="work-index" aria-hidden="true">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        {p.category && <h6>{p.category}</h6>}
+                        <h4>{p.title}</h4>
+                      </div>
                     </div>
-                  )}
-                  <div
-                    className="work-text"
-                    style={img ? undefined : { flex: '0 0 100%', width: '100%', paddingLeft: 0 }}
-                  >
-                    {p.category && <h6>{p.category}</h6>}
-                    <h4>{p.title}</h4>
-                    {p.stack && p.stack.length > 0 && (
-                      <ul className="tags">
-                        {p.stack.map((t) => (
-                          <li key={t}>{t}</li>
-                        ))}
-                      </ul>
-                    )}
-                    <p className="work-summary">{p.summary}</p>
-                    <span className="work-more">{L.viewProject}</span>
+                    <div className="work-face work-back">
+                      <h4>{p.title}</h4>
+                      <p className="work-summary">{p.summary}</p>
+                      {p.stack && p.stack.length > 0 && (
+                        <ul className="tags">
+                          {p.stack.map((t) => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <span className="work-more">
+                        {L.viewProject} <Icon name="arrow-up-right" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               </div>
@@ -381,21 +406,3 @@ export function SkillsSection({ c }: { c: HomeContent }) {
     </section>
   )
 }
-
-export function Footer({ settings }: { settings: SiteSettings }) {
-  return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer-info">
-          <h6 style={{ paddingLeft: 0 }}>{settings.siteName}</h6>
-        </div>
-        <p className="copyright">
-          &copy; {new Date().getFullYear()} {settings.siteName}. {settings.labels.copyright}
-        </p>
-      </div>
-    </footer>
-  )
-}
-
-
-

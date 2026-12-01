@@ -32,7 +32,12 @@ export default function Reveal({
     return () => io.disconnect()
   }, [])
 
-  const cls = [className, 'reveal', state === 'hidden' && 'is-hidden', state === 'shown' && 'is-shown']
+  const cls = [
+    className,
+    'reveal',
+    state === 'hidden' && 'is-hidden',
+    state === 'shown' && 'is-shown',
+  ]
     .filter(Boolean)
     .join(' ')
   return (

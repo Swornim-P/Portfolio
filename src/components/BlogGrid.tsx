@@ -75,12 +75,24 @@ export default function BlogGrid({ items, closeLabel }: { items: BlogItem[]; clo
             aria-label={open.title}
             onClick={(e) => e.stopPropagation()}
           >
-            <button ref={closeBtn} className="modal-close" type="button" aria-label={closeLabel} onClick={() => setOpen(null)}>
+            <button
+              ref={closeBtn}
+              className="modal-close"
+              type="button"
+              aria-label={closeLabel}
+              onClick={() => setOpen(null)}
+            >
               &times;
             </button>
             <div className="single-blog-box">
               {open.imageSrc && (
-                <Image src={open.imageSrc} alt="" width={1000} height={560} style={{ width: '100%', height: 'auto' }} />
+                <Image
+                  src={open.imageSrc}
+                  alt=""
+                  width={1000}
+                  height={560}
+                  style={{ width: '100%', height: 'auto' }}
+                />
               )}
               <div className="single-blog-content">
                 {open.date && <h6>{open.date}</h6>}
@@ -94,4 +106,3 @@ export default function BlogGrid({ items, closeLabel }: { items: BlogItem[]; clo
     </>
   )
 }
-

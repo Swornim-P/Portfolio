@@ -33,21 +33,33 @@ async function enrichPosts(posts: HomeContent['posts']): Promise<HomeContent['po
 }
 
 export const getHomeContent = cache(async (): Promise<HomeContent> => {
-  const [settings, hero, about, story, services, projects, skills, experience, education, testimonials, brands, posts] =
-    await Promise.all([
-      sanityFetch<HomeContent['settings']>(q.settingsQuery),
-      sanityFetch<HomeContent['hero']>(q.heroQuery),
-      sanityFetch<HomeContent['about']>(q.aboutQuery),
-      sanityFetch<HomeContent['about']['story']>(q.storyQuery),
-      sanityFetch<HomeContent['services']>(q.servicesQuery),
-      sanityFetch<HomeContent['projects']>(q.projectsQuery),
-      sanityFetch<HomeContent['skills']>(q.skillsQuery),
-      sanityFetch<HomeContent['experience']>(q.experienceQuery),
-      sanityFetch<HomeContent['education']>(q.educationQuery),
-      sanityFetch<HomeContent['testimonials']>(q.testimonialsQuery),
-      sanityFetch<HomeContent['brands']>(q.brandsQuery),
-      sanityFetch<HomeContent['posts']>(q.postsQuery),
-    ])
+  const [
+    settings,
+    hero,
+    about,
+    story,
+    services,
+    projects,
+    skills,
+    experience,
+    education,
+    testimonials,
+    brands,
+    posts,
+  ] = await Promise.all([
+    sanityFetch<HomeContent['settings']>(q.settingsQuery),
+    sanityFetch<HomeContent['hero']>(q.heroQuery),
+    sanityFetch<HomeContent['about']>(q.aboutQuery),
+    sanityFetch<HomeContent['about']['story']>(q.storyQuery),
+    sanityFetch<HomeContent['services']>(q.servicesQuery),
+    sanityFetch<HomeContent['projects']>(q.projectsQuery),
+    sanityFetch<HomeContent['skills']>(q.skillsQuery),
+    sanityFetch<HomeContent['experience']>(q.experienceQuery),
+    sanityFetch<HomeContent['education']>(q.educationQuery),
+    sanityFetch<HomeContent['testimonials']>(q.testimonialsQuery),
+    sanityFetch<HomeContent['brands']>(q.brandsQuery),
+    sanityFetch<HomeContent['posts']>(q.postsQuery),
+  ])
   // Sanity not connected or unreachable: show the template placeholder layout.
   if (!settings && !hero && !about) return demo
   return {
@@ -74,7 +86,9 @@ export const getHomeContent = cache(async (): Promise<HomeContent> => {
 export const getProject = cache(async (slug: string): Promise<Project | null> => {
   const p = await sanityFetch<Project>(q.projectQuery, { slug })
   if (p) return p
-  return !process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ? (demo.projects.find((d) => d.slug === slug) ?? null) : null
+  return !process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+    ? (demo.projects.find((d) => d.slug === slug) ?? null)
+    : null
 })
 
 export async function getProjectSlugs(): Promise<string[]> {
@@ -87,6 +101,3 @@ export function safeUrl(url?: string): string | undefined {
   if (!url) return undefined
   return /^(https?:\/\/|mailto:|\/(?!\/))/i.test(url) ? url : undefined
 }
-
-
-

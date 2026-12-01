@@ -68,6 +68,12 @@ export const fallbackLabels: Labels = {
   testingTitle: 'How I tested it',
   resultTitle: 'The result',
   backHome: 'Back to home',
+  footerExplore: 'Explore',
+  footerConnect: 'Connect',
+  footerElsewhere: 'Elsewhere',
+  footerCompany: 'My company',
+  footerLegacy: 'Legacy site',
+  footerBackToTop: 'Back to top',
 }
 
 export const fallback: HomeContent = {
@@ -97,6 +103,3 @@ export const fallback: HomeContent = {
   brands: [],
   posts: [],
 }
-
-
-

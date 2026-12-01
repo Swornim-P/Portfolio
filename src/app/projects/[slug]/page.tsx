@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PortableText } from '@portabletext/react'
-import { Footer } from '@/components/HomeSections'
+import Footer from '@/components/Footer'
 import Sidebar from '@/components/Sidebar'
 import { getHomeContent, getProject, getProjectSlugs, safeUrl } from '@/lib/content'
 import { imageUrl } from '@/sanity/client'
@@ -66,7 +66,9 @@ export default async function ProjectPage({ params }: Props) {
             </p>
             <div className="section-heading">
               {p.category && <h6>{p.category}</h6>}
-              <h1 style={{ fontSize: 48, fontWeight: 700, textTransform: 'uppercase' }}>{p.title}</h1>
+              <h1 style={{ fontSize: 48, fontWeight: 700, textTransform: 'uppercase' }}>
+                {p.title}
+              </h1>
             </div>
             <p className="lead">{p.summary}</p>
             {p.stack && p.stack.length > 0 && (
@@ -115,7 +117,15 @@ export default async function ProjectPage({ params }: Props) {
             )}
           </div>
         </article>
-        <Footer settings={c.settings} />
+        <Footer
+          content={c}
+          homeHref="/"
+          items={[
+            { id: 'home', label: L.navHome },
+            { id: 'work', label: L.navWork },
+            { id: 'contact', label: L.navContact },
+          ]}
+        />
       </main>
     </>
   )

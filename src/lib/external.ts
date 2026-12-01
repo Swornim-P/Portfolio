@@ -14,7 +14,12 @@ export function allowedHosts(): string[] {
 }
 
 function isAllowed(u: URL, hosts: string[]) {
-  return u.protocol === 'https:' && !u.username && !u.password && hosts.includes(u.hostname.toLowerCase())
+  return (
+    u.protocol === 'https:' &&
+    !u.username &&
+    !u.password &&
+    hosts.includes(u.hostname.toLowerCase())
+  )
 }
 
 const decode = (s: string) =>
@@ -81,10 +86,20 @@ export async function fetchExternalMeta(rawUrl: string): Promise<ExternalMeta | 
       }
     }
     return {
-      title: metaContent(html, ['og:title', 'twitter:title']) ?? decode(/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? '') ?? undefined,
+      title:
+        metaContent(html, ['og:title', 'twitter:title']) ??
+        decode(/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? '') ??
+        undefined,
       description: metaContent(html, ['og:description', 'description', 'twitter:description']),
       image,
-      date: toDate(metaContent(html, ['article:published_time', 'og:article:published_time', 'date', 'datepublished'])),
+      date: toDate(
+        metaContent(html, [
+          'article:published_time',
+          'og:article:published_time',
+          'date',
+          'datepublished',
+        ]),
+      ),
     }
   } catch {
     return null

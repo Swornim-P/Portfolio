@@ -33,13 +33,22 @@ export default function ServicesAccordion({ items }: { items: AccordionItem[] })
                 <span className="accordion-icon" aria-hidden="true" />
               </button>
             </h3>
-            <div id={`svc-${s.id}`} className={`accordion-collapse collapse ${isOpen ? 'show' : ''}`}>
+            <div
+              id={`svc-${s.id}`}
+              className={`accordion-collapse collapse ${isOpen ? 'show' : ''}`}
+            >
               <div className="accordion-body">
                 <div className="row gy-4">
                   {s.imageSrc && (
                     <div className="col-sm-6 col-md-4">
                       <div className="s-img">
-                        <Image src={s.imageSrc} alt={s.imageAlt ?? ''} width={600} height={450} loading="lazy" />
+                        <Image
+                          src={s.imageSrc}
+                          alt={s.imageAlt ?? ''}
+                          width={600}
+                          height={450}
+                          loading="lazy"
+                        />
                       </div>
                     </div>
                   )}

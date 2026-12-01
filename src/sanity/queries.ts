@@ -1,6 +1,6 @@
 export const settingsQuery = `*[_type == "siteSettings"][0]{
   siteName, email, phone, location, siteUrl, socials[]{label, url}, seoTitle, seoDescription,
-  shareImage, labels, sections[]{_key, section, visible}, "cvUrl": cv.asset->url
+  shareImage, footerBlurb, companyName, companyUrl, legacyUrl, labels, sections[]{_key, section, visible}, "cvUrl": cv.asset->url
 }`
 export const heroQuery = `*[_type == "hero"][0]{titleLead, name, role, pitch, status, stats, image}`
 export const aboutQuery = `*[_type == "about"][0]{heading, designation, body, quote, journey, highlights, facts, photo}`
@@ -21,5 +21,3 @@ export const educationQuery = `*[_type == "education"] | order(order asc){_id, d
 export const testimonialsQuery = `*[_type == "testimonial"] | order(order asc){_id, name, designation, quote, photo}`
 export const brandsQuery = `*[_type == "brand"] | order(order asc){_id, name, logo}`
 export const postsQuery = `*[_type == "post"] | order(date desc){_id, title, date, image, body, source, externalUrl, excerpt}`
-
-

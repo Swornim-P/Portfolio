@@ -80,21 +80,46 @@ export default function ContactForm({ labels: L }: { labels: Labels }) {
           {field(
             'name',
             L.formName,
-            <input id="name" name="name" className="form-control" autoComplete="name" maxLength={100} required {...aria('name')} />,
+            <input
+              id="name"
+              name="name"
+              className="form-control"
+              autoComplete="name"
+              maxLength={100}
+              required
+              {...aria('name')}
+            />,
           )}
         </div>
         <div className="col-md-6">
           {field(
             'email',
             L.formEmail,
-            <input id="email" name="email" type="email" className="form-control" autoComplete="email" maxLength={200} required {...aria('email')} />,
+            <input
+              id="email"
+              name="email"
+              type="email"
+              className="form-control"
+              autoComplete="email"
+              maxLength={200}
+              required
+              {...aria('email')}
+            />,
           )}
         </div>
         <div className="col-12">
           {field(
             'message',
             L.formMessage,
-            <textarea id="message" name="message" rows={6} className="form-control" maxLength={3000} required {...aria('message')} />,
+            <textarea
+              id="message"
+              name="message"
+              rows={6}
+              className="form-control"
+              maxLength={3000}
+              required
+              {...aria('message')}
+            />,
           )}
         </div>
         <div className="hp" aria-hidden="true">

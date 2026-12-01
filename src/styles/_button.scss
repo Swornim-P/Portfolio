@@ -14,8 +14,9 @@
     margin-left: 10px;
   }
   &:hover {
-    background: var(--color-accent);
-    color: var(--color-text);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
   }
   &:disabled {
     opacity: 0.6;

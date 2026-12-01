@@ -29,7 +29,10 @@ function limited(ip: string): boolean {
 const fail = (status = 400) => NextResponse.json({ ok: false }, { status })
 const stripBreaks = (s: string) => s.replace(/[\r\n]+/g, ' ')
 const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  )
 
 function sameOrigin(req: Request): boolean {
   const origin = req.headers.get('origin')

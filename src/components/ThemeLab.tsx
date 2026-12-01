@@ -1,9 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { DEFAULT_PALETTE, PALETTES, applyPalette, savedPalette } from '@/lib/palettes'
 
-const TOKENS = ['--color-bg', '--color-surface', '--color-accent', '--color-text'] as const
-const PALETTES = ['default', 'midnight', 'ink', 'royal', 'deep-teal'] as const
+const TOKENS = [
+  '--color-bg',
+  '--color-bg-alt',
+  '--color-surface',
+  '--color-border',
+  '--color-primary',
+  '--color-secondary',
+  '--color-accent',
+  '--color-on-primary',
+  '--color-text',
+  '--color-text-secondary',
+] as const
 const STORAGE = 'theme-lab'
 
 type Values = Record<(typeof TOKENS)[number], string>
@@ -30,26 +41,22 @@ function read(): Values {
 export default function ThemeLab() {
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState<Values | null>(null)
-  const [depth, setDepth] = useState(55)
-  const [palette, setPalette] = useState<string>('default')
+  const [palette, setPalette] = useState<string>(DEFAULT_PALETTE)
 
   useEffect(() => {
     const root = document.documentElement
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE) ?? 'null')
-      if (saved?.palette && saved.palette !== 'default') root.setAttribute('data-palette', saved.palette)
       if (saved?.overrides) {
         for (const [k, v] of Object.entries(saved.overrides)) root.style.setProperty(k, v as string)
       }
-      if (saved?.depth != null) root.style.setProperty('--depth', `${saved.depth}%`)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPalette(saved?.palette ?? 'default')
-      setDepth(saved?.depth ?? 55)
     } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPalette(savedPalette())
     setValues(read())
   }, [])
 
-  function persist(next: { palette?: string; depth?: number; overrides?: Partial<Values> | null }) {
+  function persist(next: { overrides?: Partial<Values> | null }) {
     const prev = JSON.parse(localStorage.getItem(STORAGE) ?? '{}')
     localStorage.setItem(STORAGE, JSON.stringify({ ...prev, ...next }))
   }
@@ -57,10 +64,9 @@ export default function ThemeLab() {
   function choosePalette(p: string) {
     const root = document.documentElement
     TOKENS.forEach((t) => root.style.removeProperty(t))
-    if (p === 'default') root.removeAttribute('data-palette')
-    else root.setAttribute('data-palette', p)
+    applyPalette(p as Parameters<typeof applyPalette>[0])
     setPalette(p)
-    persist({ palette: p, overrides: null })
+    persist({ overrides: null })
     setValues(read())
   }
 
@@ -72,24 +78,15 @@ export default function ThemeLab() {
     persist({ overrides: { ...(prev.overrides ?? {}), [t]: v } })
   }
 
-  function changeDepth(v: number) {
-    setDepth(v)
-    document.documentElement.style.setProperty('--depth', `${v}%`)
-    persist({ depth: v })
-  }
-
   function reset() {
     localStorage.removeItem(STORAGE)
     document.documentElement.removeAttribute('style')
-    document.documentElement.removeAttribute('data-palette')
-    setPalette('default')
-    setDepth(55)
+    applyPalette(DEFAULT_PALETTE)
+    setPalette(DEFAULT_PALETTE)
     setValues(read())
   }
 
-  const css = values
-    ? `:root {\n${TOKENS.map((t) => `  ${t}: ${values[t]};`).join('\n')}\n  --depth: ${depth}%;\n}`
-    : ''
+  const css = values ? `:root {\n${TOKENS.map((t) => `  ${t}: ${values[t]};`).join('\n')}\n}` : ''
 
   const box: React.CSSProperties = {
     position: 'fixed',
@@ -99,7 +96,9 @@ export default function ThemeLab() {
     font: '14px/1.4 system-ui, sans-serif',
   }
   const panel: React.CSSProperties = {
-    width: 300,
+    width: 320,
+    maxHeight: '80vh',
+    overflowY: 'auto',
     padding: 16,
     marginBottom: 8,
     background: 'var(--color-surface)',
@@ -121,10 +120,13 @@ export default function ThemeLab() {
         <div style={panel} role="dialog" aria-label="Colour lab">
           <strong>Colour lab (dev only)</strong>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' }}>
-            {PALETTES.map((p) => (
+            {PALETTES.map(({ id: p }) => (
               <button
                 key={p}
-                style={{ ...btn, background: palette === p ? 'var(--color-accent)' : 'var(--color-bg)' }}
+                style={{
+                  ...btn,
+                  background: palette === p ? 'var(--color-accent)' : 'var(--color-bg)',
+                }}
                 onClick={() => choosePalette(p)}
               >
                 {p}
@@ -132,7 +134,10 @@ export default function ThemeLab() {
             ))}
           </div>
           {TOKENS.map((t) => (
-            <label key={t} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0' }}>
+            <label
+              key={t}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0' }}
+            >
               <input
                 type="color"
                 value={/^#[0-9a-f]{6}$/i.test(values[t]) ? values[t] : '#000000'}
@@ -142,28 +147,31 @@ export default function ThemeLab() {
               <code>{values[t]}</code>
             </label>
           ))}
-          <label style={{ display: 'block', margin: '10px 0' }}>
-            Gradient depth: {depth}%
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={depth}
-              onChange={(e) => changeDepth(Number(e.target.value))}
-              style={{ width: '100%' }}
-            />
-          </label>
           <div style={{ fontSize: 12, margin: '8px 0' }}>
             {(
               [
                 ['text on bg', values['--color-text'], values['--color-bg']],
+                ['text on bg-alt', values['--color-text'], values['--color-bg-alt']],
                 ['text on surface', values['--color-text'], values['--color-surface']],
-                ['accent on bg (decor only)', values['--color-accent'], values['--color-bg']],
+                [
+                  'secondary text on surface',
+                  values['--color-text-secondary'],
+                  values['--color-surface'],
+                ],
+                ['secondary text on bg', values['--color-text-secondary'], values['--color-bg']],
+                [
+                  'secondary text on bg-alt',
+                  values['--color-text-secondary'],
+                  values['--color-bg-alt'],
+                ],
+                ['on-primary on primary', values['--color-on-primary'], values['--color-primary']],
+                ['accent on surface', values['--color-accent'], values['--color-surface']],
               ] as const
             ).map(([label, a, b]) =>
               /^#[0-9a-f]{6}$/i.test(a) && /^#[0-9a-f]{6}$/i.test(b) ? (
                 <div key={label}>
-                  {label}: {contrast(a, b).toFixed(1)}:1 {contrast(a, b) >= 4.5 ? 'AA pass' : 'below AA'}
+                  {label}: {contrast(a, b).toFixed(1)}:1{' '}
+                  {contrast(a, b) >= 4.5 ? 'AA pass' : 'below AA'}
                 </div>
               ) : null,
             )}
@@ -171,8 +179,13 @@ export default function ThemeLab() {
           <textarea
             readOnly
             value={css}
-            rows={7}
-            style={{ width: '100%', font: '12px monospace', background: 'var(--color-bg)', color: 'var(--color-text)' }}
+            rows={11}
+            style={{
+              width: '100%',
+              font: '12px monospace',
+              background: 'var(--color-bg)',
+              color: 'var(--color-text)',
+            }}
             onFocus={(e) => e.currentTarget.select()}
             aria-label="CSS to paste into globals.css"
           />
@@ -195,4 +208,3 @@ export default function ThemeLab() {
     </div>
   )
 }
-

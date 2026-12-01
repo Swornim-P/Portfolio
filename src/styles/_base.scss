@@ -67,7 +67,7 @@ img {
   background: var(--color-bg);
 }
 .bg-surface {
-  background: var(--gradient-surface);
+  background: var(--color-surface);
 }
 
 .skip-link {
@@ -116,11 +116,12 @@ img {
   animation: fade-up 0.8s ease both;
 }
 
-/* Bootstrap overrides: keep to the four tokens */
+/* Bootstrap overrides: map to the palette roles */
 :root {
   --bs-body-bg: var(--color-bg);
   --bs-body-color: var(--color-text);
-  --bs-border-color: var(--color-accent);
+  --bs-border-color: var(--color-border);
+  --bs-secondary-color: var(--color-text-secondary);
   --bs-heading-color: var(--color-text);
   --bs-link-color: var(--color-text);
   --bs-link-hover-color: var(--color-text);

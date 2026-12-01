@@ -69,6 +69,12 @@ export type Labels = {
   testingTitle: string
   resultTitle: string
   backHome: string
+  footerExplore: string
+  footerConnect: string
+  footerElsewhere: string
+  footerCompany: string
+  footerLegacy: string
+  footerBackToTop: string
 }
 
 export type SiteSettings = {
@@ -82,6 +88,10 @@ export type SiteSettings = {
   seoDescription?: string
   shareImage?: SanityImage
   cvUrl?: string
+  footerBlurb?: string
+  companyName?: string
+  companyUrl?: string
+  legacyUrl?: string
   labels: Labels
   sections?: SectionSetting[]
 }
@@ -176,8 +186,3 @@ export type HomeContent = {
   brands: Brand[]
   posts: Post[]
 }
-
-
-
-
-

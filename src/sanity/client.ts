@@ -3,7 +3,13 @@ import imageUrlBuilder from '@sanity/image-url'
 import { apiVersion, dataset, hasSanity, projectId } from './env'
 
 const client = hasSanity
-  ? createClient({ projectId, dataset, apiVersion, useCdn: process.env.NODE_ENV === 'production', perspective: 'published' })
+  ? createClient({
+      projectId,
+      dataset,
+      apiVersion,
+      useCdn: process.env.NODE_ENV === 'production',
+      perspective: 'published',
+    })
   : null
 
 /** Fetch published content. Returns null on any failure so the UI can use fallbacks. */
@@ -14,7 +20,9 @@ export async function sanityFetch<T>(
 ): Promise<T | null> {
   if (!client) return null
   try {
-    return await client.fetch<T>(query, params, { next: { tags, revalidate: process.env.NODE_ENV === 'production' ? 3600 : 0 } })
+    return await client.fetch<T>(query, params, {
+      next: { tags, revalidate: process.env.NODE_ENV === 'production' ? 3600 : 0 },
+    })
   } catch (error) {
     console.error('Sanity fetch failed', error)
     return null
@@ -34,5 +42,3 @@ export function imageUrl(source: unknown, width = 1200): string | null {
     .auto('format')
     .url()
 }
-
-

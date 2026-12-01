@@ -71,7 +71,7 @@ export const demo: HomeContent = {
     _id: `demo-t-${n}`,
     name: 'Person name',
     designation: 'Position, Company',
-    quote: 'Placeholder testimonial. Only publish real quotes with the speaker\'s permission.',
+    quote: "Placeholder testimonial. Only publish real quotes with the speaker's permission.",
     photo: img(`avatar-${n}.jpg`),
   })),
   brands: [1, 2, 3, 4, 1].map((n, i) => ({

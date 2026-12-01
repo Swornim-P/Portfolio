@@ -111,6 +111,26 @@ export const siteSettings = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'footerBlurb',
+      title: 'Footer: short description',
+      description: 'Shown under your name in the footer. Falls back to the hero pitch.',
+      type: 'text',
+      rows: 3,
+    }),
+    defineField({ name: 'companyName', title: 'Footer: company name', type: 'string' }),
+    defineField({
+      name: 'companyUrl',
+      title: 'Footer: company website',
+      type: 'url',
+      validation: (r) => r.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'legacyUrl',
+      title: 'Footer: legacy site',
+      type: 'url',
+      validation: (r) => r.uri({ scheme: ['http', 'https'] }),
+    }),
     ...seoFields,
     altImage('shareImage', 'Share image'),
     sectionsField,
@@ -123,7 +143,12 @@ export const hero = defineType({
   title: 'Hero',
   type: 'document',
   fields: [
-    defineField({ name: 'titleLead', title: 'Line above name', type: 'string', initialValue: 'Hi, I am' }),
+    defineField({
+      name: 'titleLead',
+      title: 'Line above name',
+      type: 'string',
+      initialValue: 'Hi, I am',
+    }),
     defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'role', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'pitch', type: 'text', rows: 3 }),
@@ -198,7 +223,12 @@ export const about = defineType({
       fields: [
         defineField({ name: 'title', type: 'string' }),
         defineField({ name: 'text', type: 'text', rows: 4 }),
-        defineField({ name: 'points', title: 'Short points', type: 'array', of: [{ type: 'string' }] }),
+        defineField({
+          name: 'points',
+          title: 'Short points',
+          type: 'array',
+          of: [{ type: 'string' }],
+        }),
       ],
     }),
     altImage('photo', 'Photo'),
@@ -258,7 +288,12 @@ export const project = defineType({
     altImage('image', 'Image'),
     defineField({ name: 'problem', type: 'array', of: [{ type: 'block' }] }),
     defineField({ name: 'built', title: 'What I built', type: 'array', of: [{ type: 'block' }] }),
-    defineField({ name: 'testing', title: 'How I tested it', type: 'array', of: [{ type: 'block' }] }),
+    defineField({
+      name: 'testing',
+      title: 'How I tested it',
+      type: 'array',
+      of: [{ type: 'block' }],
+    }),
     defineField({ name: 'result', type: 'array', of: [{ type: 'block' }] }),
     ...seoFields,
     order,
@@ -346,12 +381,17 @@ export const post = defineType({
     defineField({
       name: 'externalUrl',
       title: 'Post URL',
-      description: 'Title, date, image and summary are read from this page automatically. The site must be listed in EXTERNAL_BLOG_HOSTS.',
+      description:
+        'Title, date, image and summary are read from this page automatically. The site must be listed in EXTERNAL_BLOG_HOSTS.',
       type: 'url',
       validation: (r) =>
         r
           .uri({ scheme: ['https'] })
-          .custom((v, ctx) => ((ctx.document as { source?: string } | undefined)?.source === 'external' && !v ? 'Required' : true)),
+          .custom((v, ctx) =>
+            (ctx.document as { source?: string } | undefined)?.source === 'external' && !v
+              ? 'Required'
+              : true,
+          ),
       hidden: ({ document }) => document?.source !== 'external',
     }),
     defineField({
@@ -359,7 +399,11 @@ export const post = defineType({
       description: 'For linked posts: leave empty to use the page title.',
       type: 'string',
       validation: (r) =>
-        r.custom((v, ctx) => ((ctx.document as { source?: string } | undefined)?.source !== 'external' && !v ? 'Required' : true)),
+        r.custom((v, ctx) =>
+          (ctx.document as { source?: string } | undefined)?.source !== 'external' && !v
+            ? 'Required'
+            : true,
+        ),
     }),
     defineField({
       name: 'date',
@@ -401,5 +445,3 @@ export const schemaTypes = [
 ]
 
 export const singletons = ['siteSettings', 'hero', 'about', 'story']
-
-

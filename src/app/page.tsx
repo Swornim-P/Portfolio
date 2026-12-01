@@ -1,22 +1,25 @@
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import ContactSection from '@/components/ContactSection'
 import {
   AboutSection,
   EducationSection,
   ExperienceSection,
-  Footer,
   HeroSection,
   ServicesSection,
   SkillsSection,
   StorySection,
   WorkSection,
 } from '@/components/HomeSections'
+import Footer from '@/components/Footer'
 import { BlogSection, TestimonialsSection } from '@/components/MoreSections'
 import Sidebar, { type NavItem } from '@/components/Sidebar'
 import { getHomeContent, safeUrl } from '@/lib/content'
 import { resolveSections, type SectionKey } from '@/lib/sections'
 
 export const revalidate = 3600
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function Home() {
   const c = await getHomeContent()
@@ -32,7 +35,11 @@ export default async function Home() {
   // [has content, nav id, nav label, element] per section key
   const registry: Record<SectionKey, { show: boolean; nav?: NavItem; node: ReactNode }> = {
     hero: { show: true, nav: { id: 'home', label: L.navHome }, node: <HeroSection c={c} /> },
-    about: { show: hasAbout, nav: { id: 'about', label: L.navAbout }, node: <AboutSection c={c} /> },
+    about: {
+      show: hasAbout,
+      nav: { id: 'about', label: L.navAbout },
+      node: <AboutSection c={c} />,
+    },
     story: {
       show: !!c.about.story?.length,
       nav: { id: 'story', label: L.navStory },
@@ -72,7 +79,11 @@ export default async function Home() {
       nav: { id: 'blog', label: L.navBlog },
       node: <BlogSection c={c} />,
     },
-    contact: { show: true, nav: { id: 'contact', label: L.navContact }, node: <ContactSection c={c} /> },
+    contact: {
+      show: true,
+      nav: { id: 'contact', label: L.navContact },
+      node: <ContactSection c={c} />,
+    },
   }
 
   const order = resolveSections(c.settings.sections).filter((k) => registry[k].show)
@@ -96,7 +107,7 @@ export default async function Home() {
         {order.map((k) => (
           <div key={k}>{registry[k].node}</div>
         ))}
-        <Footer settings={c.settings} />
+        <Footer content={c} items={nav} />
       </main>
       <script
         type="application/ld+json"

@@ -1,7 +1,7 @@
 /* Background
 -------------------------------*/
 body {
-  background: var(--color-bg) var(--gradient-page) fixed !important;
+  background: var(--color-bg) !important;
   color: var(--color-text) !important;
   font-family: var(--font-sans);
   --bs-body-font-weight: 400 !important;
@@ -573,8 +573,8 @@ a {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: var(--color-accent);
-      color: var(--color-text);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
       font-size: 20px;
     }
     .text {
