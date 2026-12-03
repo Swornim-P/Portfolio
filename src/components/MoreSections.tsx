@@ -46,6 +46,26 @@ function BrandMarquee({ brands }: { brands: HomeContent['brands'] }) {
   )
 }
 
+/**
+ * Bento layout on a 6-column grid. Rows cycle wide+narrow, narrow+wide, three equal, and the last row
+ * is stretched to full width, so every row is filled for any number of testimonials (no holes).
+ */
+function bentoSpans(count: number): number[] {
+  const rows = [
+    [4, 2],
+    [2, 4],
+    [2, 2, 2],
+  ]
+  const spans: number[] = []
+  for (let r = 0; spans.length < count; r++) {
+    const row = rows[r % rows.length]
+    const left = count - spans.length
+    if (left >= row.length) spans.push(...row)
+    else spans.push(...(left === 1 ? [6] : [3, 3]))
+  }
+  return spans
+}
+
 export function TestimonialsSection({ c }: { c: HomeContent }) {
   const L = c.settings.labels
   if (!c.testimonials.length && !c.brands.length) return null
@@ -57,10 +77,16 @@ export function TestimonialsSection({ c }: { c: HomeContent }) {
             <SectionHeading eyebrow={L.testimonialEyebrow} title={L.testimonialTitle} />
             <div className="testimonials">
               <div className="bento" role="list" aria-label={L.testimonialTitle}>
-                {c.testimonials.map((t) => {
+                {c.testimonials.map((t, i) => {
                   const photo = imageUrl(t.photo, 400)
+                  const span = bentoSpans(c.testimonials.length)[i]
                   return (
-                    <figure className="testimonials-box bento-item" role="listitem" key={t._id}>
+                    <figure
+                      className={`testimonials-box bento-item${span >= 4 ? ' wide' : ''}`}
+                      role="listitem"
+                      key={t._id}
+                      style={{ '--span': span } as React.CSSProperties}
+                    >
                       <Icon name="quote" />
                       <blockquote>{t.quote}</blockquote>
                       <figcaption className="t-lead">

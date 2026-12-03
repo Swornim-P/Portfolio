@@ -208,11 +208,6 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
             <div className="section-heading">
               <SectionHeading eyebrow={L.experienceEyebrow} title={L.experienceTitle} />
               {L.experienceIntro && <p>{L.experienceIntro}</p>}
-              <div className="btn-bar">
-                <CvRequest className="px-btn dark" labels={L}>
-                  {L.downloadResume} <Icon name="download" />
-                </CvRequest>
-              </div>
             </div>
             {journey && (journey.title || journey.text || journey.points?.length) ? (
               <div className="journey-card">

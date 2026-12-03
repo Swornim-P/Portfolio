@@ -50,7 +50,10 @@ export async function POST(req: Request) {
   if (!(await verifyTurnstile(token, ip))) return fail()
 
   const [cv, content] = await Promise.all([loadCv(), getHomeContent()])
-  if (!cv) return fail(500)
+  if (!cv) {
+    console.error('CV request failed: no CV found. Upload one in Studio: Site settings > CV (PDF).')
+    return fail(500)
+  }
   const name = content.settings.siteName
 
   const resend = new Resend(apiKey)
