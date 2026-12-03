@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { Resend } from 'resend'
+import {
+  clientIp,
+  createLimiter,
+  escapeHtml,
+  fail,
+  sameOrigin,
+  stripBreaks,
+  verifyTurnstile,
+} from '@/lib/guard'
 
 export const runtime = 'nodejs'
 
@@ -12,44 +21,11 @@ const schema = z.object({
   token: z.string().min(1).max(4096),
 })
 
-// Best-effort per-instance limiter. Use a shared store (e.g. Upstash) or Vercel WAF for strict limits.
-const hits = new Map<string, number[]>()
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_HITS = 5
-
-function limited(ip: string): boolean {
-  const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
-  recent.push(now)
-  hits.set(ip, recent)
-  if (hits.size > 5000) hits.clear()
-  return recent.length > MAX_HITS
-}
-
-const fail = (status = 400) => NextResponse.json({ ok: false }, { status })
-const stripBreaks = (s: string) => s.replace(/[\r\n]+/g, ' ')
-const escapeHtml = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  )
-
-function sameOrigin(req: Request): boolean {
-  const origin = req.headers.get('origin')
-  if (!origin) return false
-  try {
-    const o = new URL(origin)
-    const allowed = process.env.NEXT_PUBLIC_SITE_URL
-    if (allowed && o.origin === new URL(allowed).origin) return true
-    return o.host === req.headers.get('host')
-  } catch {
-    return false
-  }
-}
+const limited = createLimiter(5, 10 * 60 * 1000)
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail(403)
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const ip = clientIp(req)
   if (limited(ip)) return fail(429)
 
   let body: unknown
@@ -62,32 +38,12 @@ export async function POST(req: Request) {
   if (!parsed.success) return fail()
   const { name, email, message, token } = parsed.data
 
-  const secret = process.env.TURNSTILE_SECRET_KEY
   const apiKey = process.env.RESEND_API_KEY
   const to = process.env.CONTACT_TO_EMAIL
   const from = process.env.CONTACT_FROM_EMAIL
-  if (!secret || !apiKey || !to || !from) return fail(500)
+  if (!process.env.TURNSTILE_SECRET_KEY || !apiKey || !to || !from) return fail(500)
 
-  const verify = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-  })
-    .then((r) => r.json() as Promise<{ success: boolean; hostname?: string }>)
-    .catch(() => null)
-  if (!verify?.success) return fail()
-
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
-  const expectedHost = siteUrl ? new URL(siteUrl).hostname : null
-  const isTestHost = verify.hostname === 'example.com' // Cloudflare test keys
-  if (
-    process.env.NODE_ENV === 'production' &&
-    expectedHost &&
-    verify.hostname !== expectedHost &&
-    !isTestHost
-  ) {
-    return fail()
-  }
+  if (!(await verifyTurnstile(token, ip))) return fail()
 
   const resend = new Resend(apiKey)
   const { error } = await resend.emails.send({

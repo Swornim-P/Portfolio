@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { PortableText } from '@portabletext/react'
 import { imageUrl } from '@/sanity/client'
 import type { HomeContent, SiteSettings } from '@/sanity/types'
+import CvRequest from './CvRequest'
 import Icon, { type IconName } from './Icon'
 import Reveal from './Reveal'
 import ServicesAccordion from './ServicesAccordion'
@@ -10,7 +11,7 @@ import ServicesAccordion from './ServicesAccordion'
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="section-heading">
-      {eyebrow && <h6>{eyebrow}</h6>}
+      {eyebrow && <div className="eyebrow">{eyebrow}</div>}
       <h2>{title}</h2>
     </div>
   )
@@ -61,22 +62,6 @@ export function HeroSection({ c }: { c: HomeContent }) {
                   <Icon name="arrow-up-right" />
                 </a>
               </div>
-              {(settings.phone || settings.email) && (
-                <div className="info-bar fade-up">
-                  {settings.phone && (
-                    <p>
-                      <Icon name="phone" />
-                      <span>{settings.phone}</span>
-                    </p>
-                  )}
-                  {settings.email && (
-                    <p>
-                      <Icon name="mail" />
-                      <span>{settings.email}</span>
-                    </p>
-                  )}
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -100,16 +85,8 @@ export function AboutSection({ c }: { c: HomeContent }) {
   const hasContent =
     about.body?.length || about.text || photo || about.highlights?.length || about.quote
   if (!hasContent) return null
+  // Contact details (email, phone, location) live only in the Contact section.
   const facts: { key: string; icon?: IconName; label: string; value: string }[] = [
-    ...(settings.location
-      ? [{ key: 'loc', icon: 'pin' as IconName, label: L.factLocation, value: settings.location }]
-      : []),
-    ...(settings.email
-      ? [{ key: 'mail', icon: 'mail' as IconName, label: L.factEmail, value: settings.email }]
-      : []),
-    ...(settings.phone
-      ? [{ key: 'tel', icon: 'phone' as IconName, label: L.factPhone, value: settings.phone }]
-      : []),
     ...(about.facts ?? []).map((f, i) => ({
       key: f._key ?? `f${i}`,
       label: f.label,
@@ -147,11 +124,9 @@ export function AboutSection({ c }: { c: HomeContent }) {
               <h3>{about.heading ?? settings.siteName}</h3>
               {about.designation && <p className="about-role">{about.designation}</p>}
               <div className="btn-bar about-actions">
-                {settings.cvUrl && (
-                  <a className="px-btn" href={settings.cvUrl} download>
-                    {L.downloadCv} <Icon name="download" />
-                  </a>
-                )}
+                <CvRequest className="px-btn" labels={L}>
+                  {L.downloadCv} <Icon name="download" />
+                </CvRequest>
                 <a className="px-btn dark" href="#contact">
                   {L.heroCta} <Icon name="arrow-up-right" />
                 </a>
@@ -233,13 +208,11 @@ export function ExperienceSection({ c }: { c: HomeContent }) {
             <div className="section-heading">
               <SectionHeading eyebrow={L.experienceEyebrow} title={L.experienceTitle} />
               {L.experienceIntro && <p>{L.experienceIntro}</p>}
-              {settings.cvUrl && (
-                <div className="btn-bar">
-                  <a href={settings.cvUrl} className="px-btn dark" download>
-                    {L.downloadResume} <Icon name="download" />
-                  </a>
-                </div>
-              )}
+              <div className="btn-bar">
+                <CvRequest className="px-btn dark" labels={L}>
+                  {L.downloadResume} <Icon name="download" />
+                </CvRequest>
+              </div>
             </div>
             {journey && (journey.title || journey.text || journey.points?.length) ? (
               <div className="journey-card">
@@ -369,6 +342,62 @@ export function WorkSection({ c }: { c: HomeContent }) {
                     </div>
                   </div>
                 </Link>
+              </div>
+            )
+          })}
+        </div>
+      </Reveal>
+    </section>
+  )
+}
+
+export function statusLabel(L: HomeContent['settings']['labels'], status?: string): string {
+  return status === 'completed'
+    ? L.statusCompleted
+    : status === 'planned'
+      ? L.statusPlanned
+      : status === 'ongoing'
+        ? L.statusOngoing
+        : ''
+}
+
+export function ResearchSection({ c }: { c: HomeContent }) {
+  const L = c.settings.labels
+  if (!c.research.length) return null
+  return (
+    <section id="research" className="section research-section">
+      <Reveal className="container">
+        <SectionHeading eyebrow={L.researchEyebrow} title={L.researchTitle} />
+        {L.researchIntro && <p className="research-intro">{L.researchIntro}</p>}
+        <div className="row gy-4">
+          {c.research.map((r) => {
+            const status = statusLabel(L, r.status)
+            return (
+              <div className="col-lg-6" key={r._id}>
+                <article className="research-card">
+                  <div className="research-meta">
+                    {r.kind && <span>{r.kind}</span>}
+                    {status && <span className={`research-status is-${r.status}`}>{status}</span>}
+                    {r.period && <span>{r.period}</span>}
+                  </div>
+                  <h3>
+                    <Link href={`/research/${r.slug}`}>{r.title}</Link>
+                  </h3>
+                  <p>{r.summary}</p>
+                  {r.question && <p className="research-question">{r.question}</p>}
+                  {r.tags && r.tags.length > 0 && (
+                    <ul className="tags">
+                      {r.tags.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link className="research-more" href={`/research/${r.slug}`}>
+                    {L.viewResearch}
+                    <span className="visually-hidden">: {r.title}</span>{' '}
+                    <Icon name="arrow-up-right" />
+                  </Link>
+                </article>
               </div>
             )
           })}

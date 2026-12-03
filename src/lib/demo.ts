@@ -55,6 +55,7 @@ export const demo: HomeContent = {
     stack: ['Next.js', 'Sanity'],
     image: img(`services-${n}.jpg`),
   })),
+  research: [],
   skills: [
     { _id: 'demo-skill-1', title: 'Web', skills: ['React', 'Next.js', 'TypeScript'] },
     { _id: 'demo-skill-2', title: 'AI', skills: ['Agents', 'LLM tooling'] },

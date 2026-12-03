@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -6,6 +6,9 @@ import { PortableText } from '@portabletext/react'
 import Footer from '@/components/Footer'
 import Sidebar from '@/components/Sidebar'
 import { getHomeContent, getProject, getProjectSlugs, safeUrl } from '@/lib/content'
+import JsonLd from '@/components/JsonLd'
+import { projectGraph } from '@/lib/seo'
+import { getSiteUrl } from '@/lib/site'
 import { imageUrl } from '@/sanity/client'
 
 export const revalidate = 3600
@@ -30,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params
-  const [p, c] = await Promise.all([getProject(slug), getHomeContent()])
+  const [p, c, base] = await Promise.all([getProject(slug), getHomeContent(), getSiteUrl()])
   if (!p) notFound()
   const L = c.settings.labels
   const img = imageUrl(p.image, 1200)
@@ -58,65 +61,67 @@ export default async function ProjectPage({ params }: Props) {
         ]}
         socials={socials}
       />
-      <main id="main" className="wrapper">
-        <article className="section project-page">
-          <div className="container">
-            <p>
-              <Link href="/#work">&larr; {L.backHome}</Link>
-            </p>
-            <div className="section-heading">
-              {p.category && <h6>{p.category}</h6>}
-              <h1 style={{ fontSize: 48, fontWeight: 700, textTransform: 'uppercase' }}>
-                {p.title}
-              </h1>
-            </div>
-            <p className="lead">{p.summary}</p>
-            {p.stack && p.stack.length > 0 && (
-              <ul className="tags">
-                {p.stack.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            )}
-            {p.role && (
+      <div className="wrapper">
+        <main id="main">
+          <article className="section project-page">
+            <div className="container">
               <p>
-                <strong>{L.roleLabel}:</strong> {p.role}
+                <Link href="/#work">&larr; {L.backHome}</Link>
               </p>
-            )}
-            {p.outcome && (
-              <p>
-                <strong>{L.outcomeLabel}:</strong> {p.outcome}
-              </p>
-            )}
-            {img && (
-              <Image
-                src={img}
-                alt={p.image?.alt ?? ''}
-                width={1200}
-                height={675}
-                priority
-                style={{ width: '100%', height: 'auto' }}
-              />
-            )}
-            <div className="project-body">
-              {parts.map(([title, body]) =>
-                body?.length ? (
-                  <section key={title}>
-                    <h2>{title}</h2>
-                    <PortableText value={body} />
-                  </section>
-                ) : null,
+              <div className="section-heading">
+                {p.category && <div className="eyebrow">{p.category}</div>}
+                <h1 style={{ fontSize: 48, fontWeight: 700, textTransform: 'uppercase' }}>
+                  {p.title}
+                </h1>
+              </div>
+              <p className="lead">{p.summary}</p>
+              {p.stack && p.stack.length > 0 && (
+                <ul className="tags">
+                  {p.stack.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              )}
+              {p.role && (
+                <p>
+                  <strong>{L.roleLabel}:</strong> {p.role}
+                </p>
+              )}
+              {p.outcome && (
+                <p>
+                  <strong>{L.outcomeLabel}:</strong> {p.outcome}
+                </p>
+              )}
+              {img && (
+                <Image
+                  src={img}
+                  alt={p.image?.alt ?? ''}
+                  width={1200}
+                  height={675}
+                  priority
+                  style={{ width: '100%', height: 'auto' }}
+                />
+              )}
+              <div className="project-body">
+                {parts.map(([title, body]) =>
+                  body?.length ? (
+                    <section key={title}>
+                      <h2>{title}</h2>
+                      <PortableText value={body} />
+                    </section>
+                  ) : null,
+                )}
+              </div>
+              {link && (
+                <p className="mt-4">
+                  <a className="px-btn" href={link} target="_blank" rel="noopener noreferrer">
+                    {L.visitProject}
+                  </a>
+                </p>
               )}
             </div>
-            {link && (
-              <p className="mt-4">
-                <a className="px-btn" href={link} target="_blank" rel="noopener noreferrer">
-                  {L.visitProject}
-                </a>
-              </p>
-            )}
-          </div>
-        </article>
+          </article>
+        </main>
         <Footer
           content={c}
           homeHref="/"
@@ -126,7 +131,8 @@ export default async function ProjectPage({ params }: Props) {
             { id: 'contact', label: L.navContact },
           ]}
         />
-      </main>
+      </div>
+      <JsonLd data={projectGraph(p, c, base)} />
     </>
   )
 }

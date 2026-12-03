@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { sanityFetch } from '@/sanity/client'
 import * as q from '@/sanity/queries'
-import type { HomeContent, Project } from '@/sanity/types'
+import type { HomeContent, Project, Research } from '@/sanity/types'
 import { fallback, fallbackLabels } from './fallback'
 import { demo } from './demo'
 import { fetchExternalMeta } from './external'
@@ -40,6 +40,7 @@ export const getHomeContent = cache(async (): Promise<HomeContent> => {
     story,
     services,
     projects,
+    research,
     skills,
     experience,
     education,
@@ -53,6 +54,7 @@ export const getHomeContent = cache(async (): Promise<HomeContent> => {
     sanityFetch<HomeContent['about']['story']>(q.storyQuery),
     sanityFetch<HomeContent['services']>(q.servicesQuery),
     sanityFetch<HomeContent['projects']>(q.projectsQuery),
+    sanityFetch<HomeContent['research']>(q.researchQuery),
     sanityFetch<HomeContent['skills']>(q.skillsQuery),
     sanityFetch<HomeContent['experience']>(q.experienceQuery),
     sanityFetch<HomeContent['education']>(q.educationQuery),
@@ -62,18 +64,26 @@ export const getHomeContent = cache(async (): Promise<HomeContent> => {
   ])
   // Sanity not connected or unreachable: show the template placeholder layout.
   if (!settings && !hero && !about) return demo
+  const heroMerged = { ...fallback.hero, ...clean(hero) }
+  const siteName = settings?.siteName || fallback.settings.siteName
+  const place = settings?.location || fallback.settings.location
   return {
     settings: {
       ...fallback.settings,
+      // Search snippets: unless set in Studio, built from the name, role and place so they stay specific
+      seoTitle: `${siteName} | ${heroMerged.role}`,
+      seoDescription:
+        heroMerged.pitch || `${siteName}: ${heroMerged.role}${place ? `, based in ${place}` : ''}.`,
       ...clean(settings),
       socials: settings?.socials ?? [],
       sections: settings?.sections ?? undefined,
       labels: { ...fallbackLabels, ...clean(settings?.labels) },
     },
-    hero: { ...fallback.hero, ...clean(hero) },
+    hero: heroMerged,
     about: { ...fallback.about, ...clean(about), story: story ?? undefined },
     services: services ?? [],
     projects: projects ?? [],
+    research: (research ?? []).filter((r) => r.slug),
     skills: skills ?? [],
     experience: experience ?? [],
     education: education ?? [],
@@ -90,6 +100,15 @@ export const getProject = cache(async (slug: string): Promise<Project | null> =>
     ? (demo.projects.find((d) => d.slug === slug) ?? null)
     : null
 })
+
+export const getResearch = cache(async (slug: string): Promise<Research | null> =>
+  sanityFetch<Research>(q.researchOneQuery, { slug }),
+)
+
+export const getLastUpdated = cache(
+  async (): Promise<string | undefined> =>
+    (await sanityFetch<string>(q.lastUpdatedQuery)) ?? undefined,
+)
 
 export async function getProjectSlugs(): Promise<string[]> {
   const rows = await sanityFetch<{ slug: string }[]>(q.projectSlugsQuery)

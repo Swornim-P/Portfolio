@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { SocialIcon } from './Icon'
 import PalettePicker from './PalettePicker'
 
 export type NavItem = { id: string; label: string }
@@ -13,9 +14,13 @@ export default function Sidebar({
   items,
   socials,
   homeHref = '',
+  menuLabel = 'Open menu',
+  closeLabel = 'Close menu',
 }: {
   brand: string
   skipLabel: string
+  menuLabel?: string
+  closeLabel?: string
   items: NavItem[]
   socials: SocialItem[]
   /** '' on the home page, '/' on other pages so links go back home. */
@@ -38,6 +43,22 @@ export default function Sidebar({
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [items, homeHref])
+
+  // Mobile menu: Escape closes it, the page behind does not scroll, and widening to desktop resets it
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const desktop = window.matchMedia('(min-width: 992px)')
+    const onChange = () => desktop.matches && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onChange)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onChange)
+      document.body.style.overflow = ''
+    }
+  }, [open])
 
   useEffect(() => {
     const bar = document.getElementById('scroll-progress')
@@ -76,7 +97,7 @@ export default function Sidebar({
         <div className="mob-h-right">
           <button
             className="toggler-menu"
-            aria-label="Toggle menu"
+            aria-label={open ? closeLabel : menuLabel}
             aria-expanded={open}
             aria-controls="site-nav"
             onClick={() => setOpen((o) => !o)}
@@ -85,14 +106,15 @@ export default function Sidebar({
           </button>
         </div>
       </div>
+      {open && <div className="nav-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
       <div id="site-nav" className={`header-left-fixed one-page-nav ${open ? 'menu-open' : ''}`}>
         <div className="logo">
           <Link className="navbar-brand brand-text" href="/">
             {brand}
           </Link>
         </div>
-        <nav aria-label="Primary" style={{ flex: 1, display: 'flex' }}>
-          <ul className="main-menu" style={{ width: '100%' }}>
+        <nav aria-label="Primary" className="side-nav">
+          <ul className="main-menu">
             {items.map((i) => (
               <li key={i.id}>
                 <a
@@ -107,7 +129,6 @@ export default function Sidebar({
             ))}
           </ul>
         </nav>
-        <PalettePicker />
         {socials.length > 0 && (
           <ul className="nav social-link">
             {socials.map((s) => (
@@ -119,12 +140,13 @@ export default function Sidebar({
                   aria-label={s.label}
                   title={s.label}
                 >
-                  {s.label.slice(0, 2)}
+                  <SocialIcon url={s.url} label={s.label} />
                 </a>
               </li>
             ))}
           </ul>
         )}
+        <PalettePicker />
       </div>
     </header>
   )

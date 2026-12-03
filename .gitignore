@@ -31,3 +31,6 @@ next-env.d.ts
 /AGENTS.md
 /_template
 /Portfolio Website PRD & Build Plan.md
+
+# Private files (never served): CV used as a dev fallback by /api/cv
+/private

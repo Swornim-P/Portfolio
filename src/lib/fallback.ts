@@ -28,6 +28,11 @@ export const fallbackLabels: Labels = {
   storyEyebrow: 'The longer version',
   storyTitle: 'A little more about me',
   downloadCv: 'Download CV',
+  cvModalTitle: 'Get my CV',
+  cvModalText: 'Enter your email and I will send my CV straight to your inbox.',
+  cvEmail: 'Your email',
+  cvSend: 'Email me the CV',
+  cvSuccess: 'Done. Check your inbox (and spam folder) for my CV.',
   factLocation: 'Based in',
   factEmail: 'Email',
   factPhone: 'Phone',
@@ -74,6 +79,19 @@ export const fallbackLabels: Labels = {
   footerCompany: 'My company',
   footerLegacy: 'Legacy site',
   footerBackToTop: 'Back to top',
+  navResearch: 'Research',
+  researchEyebrow: 'Independent research',
+  researchTitle: 'Research and studies',
+  researchIntro: '',
+  viewResearch: 'Read more',
+  statusOngoing: 'Ongoing',
+  statusCompleted: 'Completed',
+  statusPlanned: 'Planned',
+  researchQuestionTitle: 'Research question',
+  researchApproachTitle: 'Approach',
+  researchFindingsTitle: 'Progress and findings',
+  researchLinkLabel: 'View project',
+  researchRepoLabel: 'View source code',
 }
 
 export const fallback: HomeContent = {
@@ -84,7 +102,6 @@ export const fallback: HomeContent = {
     seoTitle: 'Swornim Pangeni - Portfolio',
     seoDescription:
       'Portfolio of Swornim Pangeni: Alpineroot, agentic AI, game development and data projects.',
-    cvUrl: '/swornim-pangeni-cv.pdf',
     labels: fallbackLabels,
   },
   hero: {
@@ -96,6 +113,7 @@ export const fallback: HomeContent = {
   about: { text: '' },
   services: [],
   projects: [],
+  research: [],
   skills: [],
   experience: [],
   education: [],

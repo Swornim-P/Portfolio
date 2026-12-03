@@ -1,4 +1,4 @@
-html,
+﻿html,
 body {
   overflow-x: hidden;
 }
@@ -43,7 +43,8 @@ img {
   @include down-sm {
     margin-bottom: 35px;
   }
-  h6 {
+  h6,
+  .eyebrow {
     margin: 0 0 10px;
     font-size: 18px;
     font-weight: 600;
@@ -126,4 +127,3 @@ img {
   --bs-link-color: var(--color-text);
   --bs-link-hover-color: var(--color-text);
 }
-

@@ -8,6 +8,44 @@ import Reveal from './Reveal'
 import BlogGrid, { type BlogItem } from './BlogGrid'
 import { SectionHeading } from './HomeSections'
 
+/**
+ * Endless right-to-left logo strip. Logos are rendered as CSS masks filled with the theme text colour,
+ * so whatever colours are uploaded, they show as a silhouette that follows the active palette.
+ */
+function BrandMarquee({ brands }: { brands: HomeContent['brands'] }) {
+  const logos = brands.flatMap((b) => {
+    const src = imageUrl(b.logo, 400)
+    return src ? [{ id: b._id, name: b.logo?.alt ?? b.name, src }] : []
+  })
+  if (!logos.length) return null
+  // Each half of the track must be wider than the viewport, or the loop shows a gap.
+  const group = Array.from({ length: Math.ceil(10 / logos.length) }, () => logos).flat()
+  return (
+    <div className="testimonials-brand">
+      <div className="brand-marquee">
+        <ul className="brand-track">
+          {[0, 1].map((copy) =>
+            group.map((l, i) => (
+              <li
+                key={`${copy}-${i}`}
+                aria-hidden={copy === 1 || (i >= logos.length ? true : undefined)}
+              >
+                <span
+                  className="brand-logo"
+                  role="img"
+                  aria-label={l.name}
+                  title={l.name}
+                  style={{ '--logo': `url("${l.src}")` } as React.CSSProperties}
+                />
+              </li>
+            )),
+          )}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 export function TestimonialsSection({ c }: { c: HomeContent }) {
   const L = c.settings.labels
   if (!c.testimonials.length && !c.brands.length) return null
@@ -47,26 +85,7 @@ export function TestimonialsSection({ c }: { c: HomeContent }) {
             </div>
           </>
         )}
-        {c.brands.length > 0 && (
-          <div className="testimonials-brand">
-            <div className="snap-row brands">
-              {c.brands.map((b) => {
-                const logo = imageUrl(b.logo, 300)
-                return logo ? (
-                  <div className="brand-box" key={b._id}>
-                    <Image
-                      src={logo}
-                      alt={b.logo?.alt ?? b.name}
-                      width={300}
-                      height={120}
-                      loading="lazy"
-                    />
-                  </div>
-                ) : null
-              })}
-            </div>
-          </div>
-        )}
+        {c.brands.length > 0 && <BrandMarquee brands={c.brands} />}
       </Reveal>
     </section>
   )

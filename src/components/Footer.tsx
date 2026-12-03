@@ -1,5 +1,6 @@
 import { safeUrl } from '@/lib/content'
 import type { HomeContent } from '@/sanity/types'
+import CvRequest from './CvRequest'
 import Icon from './Icon'
 
 export type FooterLink = { id: string; label: string }
@@ -29,9 +30,6 @@ export default function Footer({
       ? [{ key: 'company', label: settings.companyName || L.footerCompany, url: company }]
       : []),
     ...(legacy ? [{ key: 'legacy', label: L.footerLegacy, url: legacy }] : []),
-    ...(settings.cvUrl
-      ? [{ key: 'cv', label: L.downloadCv, url: settings.cvUrl, download: true }]
-      : []),
     ...socials.map((s) => ({ key: s.url, label: s.label, url: s.url })),
   ]
 
@@ -51,7 +49,7 @@ export default function Footer({
           </div>
 
           {items.length > 0 && (
-            <nav className="col-6 col-lg-2" aria-label={L.footerExplore}>
+            <nav className="col-12 col-sm-6 col-lg-2" aria-label={L.footerExplore}>
               <h3 className="footer-title">{L.footerExplore}</h3>
               <ul className="footer-list">
                 {items.map((i) => (
@@ -63,7 +61,7 @@ export default function Footer({
             </nav>
           )}
 
-          <div className="col-6 col-lg-3">
+          <div className="col-12 col-sm-6 col-lg-3">
             <h3 className="footer-title">{L.footerConnect}</h3>
             <ul className="footer-list">
               {settings.email && (
@@ -85,26 +83,23 @@ export default function Footer({
             </ul>
           </div>
 
-          {elsewhere.length > 0 && (
-            <div className="col-lg-3">
-              <h3 className="footer-title">{L.footerElsewhere}</h3>
-              <ul className="footer-list">
-                {elsewhere.map((e) => (
-                  <li key={e.key}>
-                    {'download' in e ? (
-                      <a href={e.url} download>
-                        {e.label} <Icon name="download" />
-                      </a>
-                    ) : (
-                      <a href={e.url} target="_blank" rel="noopener noreferrer">
-                        {e.label} <Icon name="arrow-up-right" />
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div className="col-12 col-sm-6 col-lg-3">
+            <h3 className="footer-title">{L.footerElsewhere}</h3>
+            <ul className="footer-list">
+              <li>
+                <CvRequest labels={L}>
+                  {L.downloadCv} <Icon name="download" />
+                </CvRequest>
+              </li>
+              {elsewhere.map((e) => (
+                <li key={e.key}>
+                  <a href={e.url} target="_blank" rel="noopener noreferrer">
+                    {e.label} <Icon name="arrow-up-right" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="footer-bottom">

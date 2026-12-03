@@ -1,4 +1,4 @@
-.brand-text {
+﻿.brand-text {
   display: block;
   font-size: 22px;
   font-weight: 800;
@@ -93,10 +93,10 @@
     border: 1px solid var(--color-text);
     padding: 4px 8px;
     &::before {
-      content: "! ";
+      content: '! ';
     }
   }
-  [aria-invalid="true"] {
+  [aria-invalid='true'] {
     border-style: dashed !important;
   }
 }
@@ -137,7 +137,9 @@
 
 /* Scroll reveal */
 .reveal {
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
 }
 .reveal.is-hidden {
   opacity: 0;
@@ -150,7 +152,8 @@
 
 /* Section headings: accent bar */
 .section-heading {
-  h6 {
+  h6,
+  .eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 12px;
@@ -159,7 +162,7 @@
     font-style: normal;
     font-size: 14px;
     &::before {
-      content: "";
+      content: '';
       width: 36px;
       height: 3px;
       background: var(--color-text);
@@ -177,7 +180,10 @@
 .stat-card,
 .fact,
 .contact-info li {
-  transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
   &:hover {
     transform: translateY(-4px);
     border-color: var(--color-text);
@@ -187,7 +193,9 @@
   background: var(--color-surface);
   border: 1px solid var(--color-primary);
   padding: 16px;
-  transition: border-color 0.3s ease, transform 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    transform 0.3s ease;
   &:hover {
     border-color: var(--color-text);
     transform: translateY(-4px);
@@ -244,14 +252,14 @@
     position: relative;
     isolation: isolate;
     &::before {
-      content: "";
+      content: '';
       position: absolute;
       inset: 18px -18px -18px 18px;
       border: 2px solid var(--color-primary);
       z-index: -1;
     }
     &::after {
-      content: "";
+      content: '';
       position: absolute;
       inset: 0;
       border: 1px solid var(--color-primary);
@@ -388,7 +396,11 @@
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary) 80%, transparent), transparent 70%),
+    radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--color-primary) 80%, transparent),
+      transparent 70%
+    ),
     var(--color-surface);
   span {
     font-size: 120px;
@@ -397,8 +409,6 @@
     line-height: 1;
   }
 }
-
-
 
 /* ---------- Journey card (full width, under the experience timeline) ---------- */
 .journey-card {
@@ -483,9 +493,11 @@
     padding: 22px 26px;
     border: 1px solid var(--color-primary);
     background: var(--color-surface);
-    transition: border-color 0.3s ease, transform 0.3s ease;
+    transition:
+      border-color 0.3s ease,
+      transform 0.3s ease;
     &::before {
-      content: "";
+      content: '';
       position: absolute;
       left: -37px;
       top: 30px;
@@ -610,7 +622,7 @@
 .fact {
   position: relative;
   &::after {
-    content: "";
+    content: '';
     position: absolute;
     left: 0;
     right: 0;
@@ -636,17 +648,27 @@
   .row > :nth-child(2) .skill-card,
   .stat-grid > :nth-child(2),
   .fact-grid > :nth-child(2),
-  .resume-box li:nth-child(2) { animation-delay: 0.08s; }
+  .resume-box li:nth-child(2) {
+    animation-delay: 0.08s;
+  }
   .row > :nth-child(3) .skill-card,
   .stat-grid > :nth-child(3),
   .fact-grid > :nth-child(3),
-  .resume-box li:nth-child(3) { animation-delay: 0.16s; }
+  .resume-box li:nth-child(3) {
+    animation-delay: 0.16s;
+  }
   .row > :nth-child(4) .skill-card,
   .stat-grid > :nth-child(4),
-  .resume-box li:nth-child(4) { animation-delay: 0.24s; }
+  .resume-box li:nth-child(4) {
+    animation-delay: 0.24s;
+  }
   .row > :nth-child(5) .skill-card,
-  .resume-box li:nth-child(5) { animation-delay: 0.32s; }
-  .row > :nth-child(6) .skill-card { animation-delay: 0.4s; }
+  .resume-box li:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+  .row > :nth-child(6) .skill-card {
+    animation-delay: 0.4s;
+  }
 }
 
 /* 6. Skills: numbered groups */
@@ -661,7 +683,9 @@
     opacity: 0.6;
   }
   li {
-    transition: background 0.2s ease, color 0.2s ease;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
     &:hover {
       background: var(--color-text);
       color: var(--color-bg);
@@ -684,7 +708,7 @@
 }
 
 /* ---------- Work cards: whole card is the link, equal size, truncated text ---------- */
-.work-section .row > [class*="col-"] {
+.work-section .row > [class*='col-'] {
   display: flex;
 }
 .work-box {

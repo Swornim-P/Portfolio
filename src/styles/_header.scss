@@ -1,147 +1,230 @@
-// @import "./variable";
+﻿// @import "./variable";
 
 .logo-light {
-	display: none;
-	[data-bs-theme="dark"] & {
-		display: block;
-	}
+  display: none;
+  [data-bs-theme='dark'] & {
+    display: block;
+  }
 }
 
 .logo-dark {
-	display: block;
-	[data-bs-theme="dark"] & {
-		display: none;
-	}
+  display: block;
+  [data-bs-theme='dark'] & {
+    display: none;
+  }
 }
 
 .toggler-menu {
-	background: none;
-	color: var(--color-text);
-	border: 0 !important;
-	border-radius: 0;
-	padding: 10px 20px;
-	line-height: 1;
-	position: relative;
-	margin-left: 15px;
-	span {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		margin: auto;
-		width: 17px;
-		box-shadow:
-			0 0 0 1px currentColor,
-			0px -7px 0 1px currentColor,
-			0 7px 0 1px currentColor;
-		height: 0;
-	}
+  background: none;
+  color: var(--color-text);
+  border: 0 !important;
+  border-radius: 0;
+  padding: 10px 20px;
+  line-height: 1;
+  position: relative;
+  margin-left: 15px;
+  span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    width: 17px;
+    box-shadow:
+      0 0 0 1px currentColor,
+      0px -7px 0 1px currentColor,
+      0 7px 0 1px currentColor;
+    height: 0;
+  }
+  // Open state: the hamburger turns into a cross
+  &[aria-expanded='true'] span {
+    box-shadow: none;
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 22px;
+      height: 2px;
+      margin: -1px 0 0 -11px;
+      background: currentColor;
+    }
+    &::before {
+      transform: rotate(45deg);
+    }
+    &::after {
+      transform: rotate(-45deg);
+    }
+  }
+}
+
+// Tap outside the open mobile menu to close it
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+  @include up-lg {
+    display: none;
+  }
 }
 
 // Mob Header
 .mob-header {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	display: flex;
-	justify-content: space-between;
-	padding: 15px 20px;
-	z-index: 111;
-	.fixed-header & {
-		background: var(--color-surface);
-	}
-	@include up-lg {
-		display: none;
-	}
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 20px;
+  z-index: 111;
+  .fixed-header & {
+    background: var(--color-surface);
+  }
+  @include up-lg {
+    display: none;
+  }
 }
 
 .header-left-fixed {
-	position: fixed;
-	top: 0;
-	left: 0;
-	bottom: 0;
-	width: 285px;
-	background: var(--color-surface);
-	z-index: 11;
-	display: flex;
-	flex-direction: column;
-	transition: ease all 0.35s;
-	@include down-lg {
-		left: -400px;
-		.logo {
-			opacity: 0;
-		}
-		&.menu-open {
-			left: 0;
-		}
-	}
-	.logo {
-		padding: 50px 30px 30px;
-	}
-	.main-menu {
-		margin: 0;
-		padding: 40px 0 0;
-		list-style: none;
-		flex: 1;
-		a {
-			padding: 10px 30px;
-			position: relative;
-			display: flex;
-			font-size: 18px;
-			text-transform: uppercase;
-			font-weight: 600;
-			color: var(--color-text) !important;
-			opacity: 0.85;
-			text-decoration: none;
-			cursor: pointer;
-			@include down-lg {
-				padding: 10px 20px;
-			}
-			&:after {
-				content: "";
-				position: absolute;
-				top: 0;
-				bottom: 0;
-				margin: auto;
-				width: 0;
-				right: 0;
-				height: 3px;
-				background: var(--color-text);
-				transition: ease all 0.35s;
-			}
-			&.active {
-				opacity: 1;
-				&:after {
-					width: 65px;
-				}
-			}
-		}
-	}
-	.social-link {
-		padding: 30px;
-		li {
-			margin-right: 10px;
-		}
-		a {
-			width: 40px;
-			height: 40px;
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			color: var(--color-surface);
-			background-color: var(--color-text);
-			border-radius: 50%;
-			transition: ease all 0.35s;
-			border: none;
-			&:hover {
-				color: var(--color-text);
-				background-color: var(--color-primary);
-			}
-		}
-	}
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 285px;
+  background: var(--color-surface);
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  // Scrolls whenever logo + menu + socials + theme picker do not fit the viewport
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  > * {
+    flex-shrink: 0;
+  }
+  transition: ease all 0.35s;
+  @include down-lg {
+    left: -400px;
+    visibility: hidden;
+    transition:
+      ease all 0.35s,
+      visibility 0s linear 0.35s;
+    .logo {
+      opacity: 0;
+    }
+    &.menu-open {
+      left: 0;
+      visibility: visible;
+      transition: ease all 0.35s;
+    }
+  }
+  .logo {
+    padding: 50px 30px 30px;
+  }
+  .side-nav {
+    flex: 1 0 auto;
+    display: flex;
+  }
+  .main-menu {
+    width: 100%;
+    margin: 0;
+    padding: 40px 0 0;
+    list-style: none;
+    flex: 1;
+    a {
+      padding: 10px 30px;
+      position: relative;
+      display: flex;
+      font-size: 18px;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--color-text) !important;
+      opacity: 0.85;
+      text-decoration: none;
+      cursor: pointer;
+      @include down-lg {
+        padding: 10px 20px;
+      }
+      &:after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        margin: auto;
+        width: 0;
+        right: 0;
+        height: 3px;
+        background: var(--color-text);
+        transition: ease all 0.35s;
+      }
+      &.active {
+        opacity: 1;
+        &:after {
+          width: 65px;
+        }
+      }
+    }
+  }
+  // Short screens: tighten vertical rhythm so more fits before scrolling is needed
+  @media (min-width: 992px) and (max-height: 760px) {
+    .logo {
+      padding: 28px 30px 12px;
+    }
+    .main-menu {
+      padding-top: 12px;
+      a {
+        padding-top: 7px;
+        padding-bottom: 7px;
+        font-size: 16px;
+      }
+    }
+    .social-link {
+      padding-top: 16px;
+    }
+  }
+  .palette-picker {
+    padding-bottom: 24px;
+  }
+  .social-link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 24px 30px 12px;
+    list-style: none;
+    @include down-lg {
+      padding: 24px 20px 12px;
+    }
+    li {
+      margin: 0;
+    }
+    .social-svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    a {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-surface);
+      background-color: var(--color-text);
+      border-radius: 50%;
+      transition: ease all 0.35s;
+      border: none;
+      &:hover {
+        color: var(--color-text);
+        background-color: var(--color-primary);
+      }
+    }
+  }
 }
-
-
-

@@ -1,3 +1,5 @@
+﻿import { brandPaths, detectBrand } from '@/lib/socialIcons'
+
 const paths = {
   'arrow-up-right': 'M7 17L17 7M8 7h9v9',
   download: 'M12 4v12m0 0l-4-4m4 4l4-4M5 20h14',
@@ -14,6 +16,23 @@ export default function Icon({ name }: { name: IconName }) {
   return (
     <svg className="icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d={paths[name]} />
+    </svg>
+  )
+}
+
+/** Official brand glyph for a social link; falls back to a generic link icon for unknown sites. */
+export function SocialIcon({ url, label }: { url: string; label: string }) {
+  const brand = detectBrand(url, label)
+  if (!brand) {
+    return (
+      <svg className="icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+      </svg>
+    )
+  }
+  return (
+    <svg className="social-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={brandPaths[brand]} />
     </svg>
   )
 }

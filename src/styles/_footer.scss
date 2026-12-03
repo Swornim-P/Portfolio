@@ -36,21 +36,37 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    li {
+      min-width: 0;
+    }
     li + li {
       margin-top: 10px;
     }
-    a {
+    a,
+    button {
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      max-width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
       font-size: 15px;
+      text-align: left;
       color: var(--color-text);
       text-decoration: underline transparent !important;
       text-underline-offset: 4px;
+      cursor: pointer;
       transition: text-decoration-color 0.2s ease;
       &:hover,
       &:focus-visible {
         text-decoration-color: currentColor !important;
+      }
+      // Long values (an email address) wrap instead of being clipped by the page edge
+      span {
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
     }
   }

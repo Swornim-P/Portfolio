@@ -19,5 +19,15 @@ export async function POST(req: Request) {
   }
   revalidateTag('sanity', { expire: 0 })
   revalidatePath('/', 'layout')
+  // Route-handler files are cached separately from pages
+  for (const p of [
+    '/sitemap.xml',
+    '/robots.txt',
+    '/llms.txt',
+    '/llms-full.txt',
+    '/manifest.webmanifest',
+  ]) {
+    revalidatePath(p)
+  }
   return NextResponse.json({ ok: true })
 }

@@ -4,6 +4,7 @@ export const SECTION_OPTIONS = [
   { value: 'story', title: 'A little more about me (story)' },
   { value: 'services', title: 'Services' },
   { value: 'work', title: 'Work / Projects' },
+  { value: 'research', title: 'Research and studies' },
   { value: 'skills', title: 'Skills' },
   { value: 'experience', title: 'Experience' },
   { value: 'education', title: 'Education' },

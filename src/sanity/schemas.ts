@@ -300,6 +300,97 @@ export const project = defineType({
   ],
 })
 
+export const research = defineType({
+  name: 'research',
+  title: 'Research / study / independent project',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'slug',
+      type: 'slug',
+      options: { source: 'title' },
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'kind',
+      title: 'Type',
+      type: 'string',
+      options: {
+        layout: 'radio',
+        list: [
+          { title: 'Research', value: 'Research' },
+          { title: 'Study', value: 'Study' },
+          { title: 'Independent project', value: 'Independent project' },
+        ],
+      },
+      initialValue: 'Research',
+    }),
+    defineField({
+      name: 'status',
+      type: 'string',
+      options: {
+        layout: 'radio',
+        list: [
+          { title: 'Ongoing', value: 'ongoing' },
+          { title: 'Completed', value: 'completed' },
+          { title: 'Planned', value: 'planned' },
+        ],
+      },
+      initialValue: 'ongoing',
+    }),
+    defineField({ name: 'period', title: 'Period (e.g. 2026 - Present)', type: 'string' }),
+    defineField({
+      name: 'summary',
+      title: 'Summary (2-3 sentences, plain language)',
+      type: 'text',
+      rows: 4,
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'question',
+      title: 'Research question',
+      description: 'The one question this work tries to answer.',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'tags',
+      title: 'Topics / keywords',
+      type: 'array',
+      of: [{ type: 'string' }],
+    }),
+    defineField({
+      name: 'link',
+      title: 'Public link (demo, write-up, preprint)',
+      type: 'url',
+      validation: (r) => r.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'repo',
+      title: 'Source code link',
+      type: 'url',
+      validation: (r) => r.uri({ scheme: ['http', 'https'] }),
+    }),
+    altImage('image', 'Image or figure'),
+    defineField({
+      name: 'approach',
+      title: 'Approach / methods',
+      type: 'array',
+      of: [{ type: 'block' }],
+    }),
+    defineField({
+      name: 'findings',
+      title: 'Progress and findings',
+      type: 'array',
+      of: [{ type: 'block' }],
+    }),
+    ...seoFields,
+    order,
+  ],
+  preview: { select: { title: 'title', subtitle: 'status' } },
+})
+
 export const skillGroup = defineType({
   name: 'skillGroup',
   title: 'Skill group',
@@ -436,6 +527,7 @@ export const schemaTypes = [
   story,
   service,
   project,
+  research,
   skillGroup,
   experience,
   education,

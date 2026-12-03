@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next'
+﻿import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans } from 'next/font/google'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './globals.css'
@@ -19,9 +19,13 @@ const font = IBM_Plex_Sans({
 export const viewport: Viewport = { themeColor: '#ffffff' }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { settings } = await getHomeContent()
+  const c = await getHomeContent()
+  const { settings } = c
   const base = await getSiteUrl()
   const share = imageUrl(settings.shareImage, 1200)
+  const ogImages = share
+    ? [share]
+    : [{ url: '/og', width: 1200, height: 630, alt: settings.siteName }]
   return {
     metadataBase: new URL(base),
     title: {
@@ -29,13 +33,37 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${settings.siteName}`,
     },
     description: settings.seoDescription,
+    applicationName: settings.siteName,
+    authors: [{ name: settings.siteName, url: base }],
+    creator: settings.siteName,
+    publisher: settings.siteName,
+    keywords: c.skills.flatMap((g) => g.skills ?? []).slice(0, 15),
+    alternates: {
+      canonical: '/',
+      // Machine-readable copy of the whole site for AI agents
+      types: { 'text/plain': [{ url: '/llms-full.txt', title: 'Full site text for AI agents' }] },
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },
+    },
     openGraph: {
       title: settings.seoTitle ?? settings.siteName,
       description: settings.seoDescription,
       type: 'website',
-      images: share ? [share] : undefined,
+      siteName: settings.siteName,
+      url: base,
+      locale: 'en_US',
+      // Falls back to the generated opengraph-image when no share image is set
+      images: ogImages,
     },
-    twitter: { card: 'summary_large_image' },
+    twitter: {
+      card: 'summary_large_image',
+      title: settings.seoTitle ?? settings.siteName,
+      description: settings.seoDescription,
+      images: ogImages,
+    },
   }
 }
 

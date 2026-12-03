@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import ContactSection from '@/components/ContactSection'
 import {
@@ -6,6 +6,7 @@ import {
   EducationSection,
   ExperienceSection,
   HeroSection,
+  ResearchSection,
   ServicesSection,
   SkillsSection,
   StorySection,
@@ -14,7 +15,10 @@ import {
 import Footer from '@/components/Footer'
 import { BlogSection, TestimonialsSection } from '@/components/MoreSections'
 import Sidebar, { type NavItem } from '@/components/Sidebar'
-import { getHomeContent, safeUrl } from '@/lib/content'
+import JsonLd from '@/components/JsonLd'
+import { getHomeContent, getLastUpdated, safeUrl } from '@/lib/content'
+import { homeGraph } from '@/lib/seo'
+import { getSiteUrl } from '@/lib/site'
 import { resolveSections, type SectionKey } from '@/lib/sections'
 
 export const revalidate = 3600
@@ -55,6 +59,11 @@ export default async function Home() {
       nav: { id: 'work', label: L.navWork },
       node: <WorkSection c={c} />,
     },
+    research: {
+      show: c.research.length > 0,
+      nav: { id: 'research', label: L.navResearch },
+      node: <ResearchSection c={c} />,
+    },
     skills: {
       show: c.skills.length > 0,
       nav: { id: 'skills', label: L.navSkills },
@@ -93,27 +102,19 @@ export default async function Home() {
     const url = safeUrl(s.url)
     return url ? [{ label: s.label, url }] : []
   })
-  const person = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: c.settings.siteName,
-    jobTitle: c.hero.role,
-    sameAs: socials.map((s) => s.url),
-  }
+  const [base, updated] = await Promise.all([getSiteUrl(), getLastUpdated()])
   return (
     <>
       <Sidebar brand={c.settings.siteName} skipLabel={L.skipLink} items={nav} socials={socials} />
-      <main id="main" className="wrapper">
-        {order.map((k) => (
-          <div key={k}>{registry[k].node}</div>
-        ))}
+      <div className="wrapper">
+        <main id="main">
+          {order.map((k) => (
+            <div key={k}>{registry[k].node}</div>
+          ))}
+        </main>
         <Footer content={c} items={nav} />
-      </main>
-      <script
-        type="application/ld+json"
-        // JSON-LD built from our own data; "<" escaped to prevent script breakout
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }}
-      />
+      </div>
+      <JsonLd data={homeGraph(c, base, updated)} />
     </>
   )
 }

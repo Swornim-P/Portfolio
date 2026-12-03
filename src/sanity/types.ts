@@ -29,6 +29,11 @@ export type Labels = {
   storyEyebrow: string
   storyTitle: string
   downloadCv: string
+  cvModalTitle: string
+  cvModalText: string
+  cvEmail: string
+  cvSend: string
+  cvSuccess: string
   factLocation: string
   factEmail: string
   factPhone: string
@@ -75,6 +80,19 @@ export type Labels = {
   footerCompany: string
   footerLegacy: string
   footerBackToTop: string
+  navResearch: string
+  researchEyebrow: string
+  researchTitle: string
+  researchIntro: string
+  viewResearch: string
+  statusOngoing: string
+  statusCompleted: string
+  statusPlanned: string
+  researchQuestionTitle: string
+  researchApproachTitle: string
+  researchFindingsTitle: string
+  researchLinkLabel: string
+  researchRepoLabel: string
 }
 
 export type SiteSettings = {
@@ -87,7 +105,6 @@ export type SiteSettings = {
   seoTitle?: string
   seoDescription?: string
   shareImage?: SanityImage
-  cvUrl?: string
   footerBlurb?: string
   companyName?: string
   companyUrl?: string
@@ -126,6 +143,7 @@ export type Service = {
 }
 export type Project = {
   _id: string
+  _updatedAt?: string
   title: string
   slug: string
   category?: string
@@ -159,6 +177,26 @@ export type Testimonial = {
   quote: string
   photo?: SanityImage
 }
+export type ResearchStatus = 'ongoing' | 'completed' | 'planned'
+export type Research = {
+  _id: string
+  _updatedAt?: string
+  title: string
+  slug: string
+  kind?: string
+  status?: ResearchStatus
+  period?: string
+  summary: string
+  question?: string
+  tags?: string[]
+  link?: string
+  repo?: string
+  image?: SanityImage
+  approach?: PortableTextBlock[]
+  findings?: PortableTextBlock[]
+  seoTitle?: string
+  seoDescription?: string
+}
 export type Brand = { _id: string; name: string; logo?: SanityImage }
 export type Post = {
   _id: string
@@ -179,6 +217,7 @@ export type HomeContent = {
   about: About
   services: Service[]
   projects: Project[]
+  research: Research[]
   skills: SkillGroup[]
   experience: Experience[]
   education: Education[]
